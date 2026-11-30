@@ -4,6 +4,14 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [0.20.0] - 2026-11-30
+
+### Changed
+
+- W002 and W003 (monthly climatologies, tclm) waive 1pctCO2 too: the same pfull/phalf tclm files of IPSL-CM6-ESMCO2,
+  the same findings at QA 5 of FT-1pctCO2-CO2conc-01 (4 TIME001 midpoints, 2 "gaps" between the 1850-1949 and
+  1950-1999 climatologies). Severity-3 waivers: two reviewers.
+
 ## [0.19.0] - 2026-11-30
 
 ### Added
@@ -15,12 +23,6 @@ A new or changed rule is at least a minor version: it changes what the tool does
   observed yearly-reset hourly-tick bug. Remove `time3`; preserve filename, spatial coordinates,
   scientific attributes, masks and compression. Use one streamed, verified atomic rewrite.
 - C066 delegates the same product to C128's numerical method instead of relabelling invalid time bounds.
-
-### Changed
-
-- W002 and W003 (monthly climatologies, tclm) waive 1pctCO2 too: the same pfull/phalf tclm files of IPSL-CM6-ESMCO2,
-  the same findings at QA 5 of FT-1pctCO2-CO2conc-01 (4 TIME001 midpoints, 2 "gaps" between the 1850-1949 and
-  1950-1999 climatologies). Severity-3 waivers: two reviewers.
 
 ### Fixed
 
