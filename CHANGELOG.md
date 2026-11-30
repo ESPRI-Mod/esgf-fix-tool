@@ -4,6 +4,17 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Fixed
+
+- Final QA (a report on the DRS): a file not found in a realm folder of WORK (`WORK/CMIP7/<realm>/`: moved, renamed,
+  or WORK laid out flat as on scen7-vl/hl) now gets the realm its product had in the loop reports next to it
+  (`../qa_<N>`), instead of keeping its DRS id: the rules limited to a realm (C107a, `CMIP7.ATM.`, the 158
+  `lev_bnds` findings of scen7-vl) apply again.
+- When a DRS finding still has no realm, `classify` says so (`no realm : N findings of the DRS…`) and counts it in
+  the summary (`no_realm` in `<report>.classify.json`), instead of silently leaving the rules scoped to a realm out.
+
 ## [0.18.0] - 2026-11-27
 
 ### Fixed
