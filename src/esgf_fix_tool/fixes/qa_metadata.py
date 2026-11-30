@@ -1,5 +1,6 @@
 """Guarded metadata fixes for the reviewed CF and CMIP7 recommendation variants."""
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -615,8 +616,21 @@ def normalize_text_padding(ds, coordinate="sector"):
 
 
 @fix("fix_registry_comment")
-def fix_registry_comment(ds, var, replace_expected=False):
+def fix_registry_comment(ds, var, replace_expected=False, expected_values=None):
     """Remove only the audited Markdown escapes from a registry-compatible comment."""
+
+    if expected_values is not None:
+        # User-approved missing-comment case: the checker supplies the exact CV
+        # value. Parse its literal list without evaluating code or selecting an
+        # arbitrary alternative. Existing scientific comments are left intact.
+        values = ast.literal_eval(expected_values)
+        if (replace_expected or not isinstance(values, list) or len(values) != 1
+                or not isinstance(values[0], str) or not values[0].strip()
+                or re.search(r"\{[A-Z]\}", values[0])):
+            raise ValueError("Missing comment requires one explicit, unparameterized CV value")
+        if var not in ds.variables:
+            raise ValueError(f"Missing variable for registry comment: {var}")
+        return set_var_attr_if_matches(ds, var, "comment", "", values[0])
 
     # Load the audited observed/expected text for this exact branded variable.
     entries = json.loads(Path(__file__).with_name("comment_specs.json").read_text())

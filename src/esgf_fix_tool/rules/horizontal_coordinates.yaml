@@ -46,6 +46,7 @@
 - id: C071
   check: '\[CMIP7\] \[COORD011\] Horizontal grid coordinates$'
   message: 'Latitude grid variable ''(?:nav_lat|lat)'' was identified by standard_name=''latitude'', but its required variable name is ''latitude''\.$'
+  dataset: 'CMIP7\..*\.[^.]+-hxy-[^.]+(?:\.|$)'
   action: fix
   fix: rename_horizontal_coordinate
   params: {role: latitude}
@@ -54,6 +55,7 @@
 - id: C072
   check: '\[CMIP7\] \[COORD011\] Horizontal grid coordinates$'
   message: 'Longitude grid variable ''(?:nav_lon|lon)'' was identified by standard_name=''longitude'', but its required variable name is ''longitude''\.$'
+  dataset: 'CMIP7\..*\.[^.]+-hxy-[^.]+(?:\.|$)'
   action: fix
   fix: rename_horizontal_coordinate
   params: {role: longitude}

@@ -4,6 +4,18 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Fixed
+
+- Shared polygon detection returns false for derived non-hxy products carrying g243/g245, allowing
+  ordinary latitude/time bounds corrections. C071/C072 select hxy products only, in flat and DRS
+  layouts. Explicit polygon renames in stale/manual plans still refuse non-hxy inputs.
+- C002c adds the exact single CV value for a missing comment through `fix_registry_comment`.
+  Preserve description and existing nonempty comments; refuse ambiguous lists and cluster placeholders.
+- C083c removes a cell_measures attribute when the selected CV entry defines none, through the
+  existing guarded attribute-deletion recipe. Preserve area variables and scientific arrays.
+
 ## [0.20.0] - 2026-11-30
 
 ### Changed
