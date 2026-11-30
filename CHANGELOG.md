@@ -6,6 +6,12 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ## [Unreleased]
 
+### Changed
+
+- W002 and W003 (monthly climatologies, tclm) waive 1pctCO2 too: the same pfull/phalf tclm files of IPSL-CM6-ESMCO2,
+  the same findings at QA 5 of FT-1pctCO2-CO2conc-01 (4 TIME001 midpoints, 2 "gaps" between the 1850-1949 and
+  1950-1999 climatologies). Severity-3 waivers: two reviewers.
+
 ### Fixed
 
 - Final QA (a report on the DRS): a file not found in a realm folder of WORK (`WORK/CMIP7/<realm>/`: moved, renamed,
