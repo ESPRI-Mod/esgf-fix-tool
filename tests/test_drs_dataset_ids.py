@@ -4,9 +4,11 @@ see them in their WORK form."""
 import json
 
 import pytest
+from typer.testing import CliRunner
 
 from esgf_fix_tool.classify import Decision, Outcome, classify
 from esgf_fix_tool.cli.catalogues import default_rule_paths
+from esgf_fix_tool.cli.main import app
 from esgf_fix_tool.report import QAReport, work_dataset_id
 from esgf_fix_tool.ruleset import RuleSet
 
@@ -73,3 +75,27 @@ def test_a_short_id_from_a_qa_on_a_subset_gets_its_facets_from_the_file_name(tmp
     report = write(tmp_path / "run" / "subset" / "qa_result_x_abc.json", "CMIP7.ATM", path, "/work")
     (item,) = classify(QAReport.load(report), rules).items
     assert item.finding.dataset == WORK_ID and item.outcome is Outcome.WAIVED and item.match.rule.id == "W002"
+
+
+def test_a_file_out_of_its_realm_folder_gets_the_realm_of_its_product_in_the_loop(tmp_path, rules):
+    """scen7-vl: WORK laid out flat (WORK/CMIP7/*.nc) after the loop; the loop reports still know the realm."""
+    w = tmp_path / "work"
+    (w / "CMIP7").mkdir(parents=True)
+    (w / "CMIP7" / NAME).write_text("")                      # flat: no ATM/ folder any more
+    other = NAME.replace("190001-190012", "189001-189912")    # another file of the product (renamed since)
+    write(tmp_path / "run" / "qa_3" / "qa_result_b_abc.json", WORK_ID, str(w / "CMIP7" / "ATM" / other), w)
+    report = write(tmp_path / "run" / "qa_final" / "qa_result_c_abc.json", DRS + ".v20261125", drs_path())
+    loaded = QAReport.load(report)
+    (item,) = classify(loaded, rules, final=True).items
+    assert item.finding.dataset == WORK_ID and item.match.rule.id == "W002" and loaded.no_realm == 0
+
+
+def test_a_drs_finding_without_any_realm_is_counted_and_said(tmp_path, rules):
+    report = write(tmp_path / "run" / "qa_final" / "qa_result_c_abc.json", DRS + ".v20261125", drs_path())
+    loaded = QAReport.load(report, tmp_path / "nowhere")
+    assert loaded.no_realm == 1
+    result = CliRunner().invoke(app, ["classify", str(report), "--final"])
+    assert "no realm   : 1 findings of the DRS" in result.output
+    summary = json.loads(report.with_name(report.stem + ".classify.json").read_text())
+    assert summary["no_realm"] == 1
+

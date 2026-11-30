@@ -26,12 +26,17 @@ class QAReport:
     findings: list[Finding]
     # checker crashes: same shape as findings, severity 0
     errors: list[Finding] = field(default_factory=list)
+    # final QA: findings whose DRS dataset got no realm (neither from WORK's folders nor from the loop reports); the
+    # rules scoped to a realm (CMIP7.ATM....) cannot apply to them
+    no_realm: int = 0
 
     @classmethod
     def load(cls, path: str | Path, work: str | Path | None = None) -> QAReport:
         """Read a report. A report on the DRS (final QA) names datasets by their DRS directories; they are given
         their WORK form back (see :func:`work_dataset_id`), the realm found from the file names in ``work``, or by
-        default in the directory the latest loop report next to it checked (``../qa_<N>``)."""
+        default in the directory the latest loop report next to it checked (``../qa_<N>``). A file not found in a
+        realm folder of WORK (moved, renamed, WORK laid out flat) gets the realm its product had in the loop reports
+        (``../qa_<N>``); still without a realm, it is counted in ``no_realm``."""
         path = Path(path)
         if path.name.endswith(".cluster.json"):
             raise ValueError(f"{path.name} is a cluster report; give the full qa_result_*.json")
@@ -44,12 +49,15 @@ class QAReport:
             for dataset, paths in datasets.items()
             for p in paths
         ]
+        no_realm = 0
         if any(DRS_DATASET.match(f.dataset) or SHORT_DATASET.match(f.dataset) for f in findings + errors):
             drs = any(DRS_DATASET.match(f.dataset) for f in findings + errors)
             realms = work_realms(work if work is not None else _loop_work(path)) if drs else {}
-            findings = [_with_work_id(f, realms) for f in findings]
-            errors = [_with_work_id(f, realms) for f in errors]
-        return cls(source=path, info=raw.get("info", {}), findings=findings, errors=errors)
+            products = loop_products(path) if drs else {}
+            findings = [_with_work_id(f, realms, products) for f in findings]
+            errors = [_with_work_id(f, realms, products) for f in errors]
+            no_realm = sum(bool(DRS_DATASET.match(f.dataset)) for f in findings + errors)
+        return cls(source=path, info=raw.get("info", {}), findings=findings, errors=errors, no_realm=no_realm)
 
     @property
     def files(self) -> set[str]:
@@ -93,12 +101,13 @@ DRS_DATASET = re.compile(
 SHORT_DATASET = re.compile(r"CMIP7\.(?P<realm>[A-Za-z0-9-]+)$")
 
 
-def work_dataset_id(dataset: str, path: str, realms: dict[str, str]) -> str:
+def work_dataset_id(dataset: str, path: str, realms: dict[str, str], products: dict[str, str] | None = None) -> str:
     """The WORK form of a dataset id, the one the rules are written for:
     CMIP7.<realm>.<variable>.<branding>.<frequency>.<region>.<grid>.<source>.<experiment>.<variant>.
 
     - A DRS id (final QA) has no realm (the model component directory of WORK: ATM, OCE, SRF, ...): it comes from
-      ``realms`` (file name -> realm; the DRS files are hard links to the WORK ones).
+      ``realms`` (file name -> realm; the DRS files are hard links to the WORK ones), else from ``products`` (the
+      product, variable.branding.frequency.region.grid.source.experiment.variant -> its realm in the loop reports).
     - A short id, ``CMIP7.<realm>``: esgqa names a group by what its files have in common, so a QA on a subset of
       WORK (``-w``) with a single dataset gets only the directory; the facets come from the file name.
 
@@ -107,12 +116,13 @@ def work_dataset_id(dataset: str, path: str, realms: dict[str, str]) -> str:
     name = os.path.basename(path)
     m = DRS_DATASET.match(dataset)
     if m:
-        realm = realms.get(name)
+        g = m.groupdict()
+        product = ".".join((g["variable"], g["branding"], g["frequency"], g["region"], g["grid"], g["source"],
+                            g["experiment"], g["variant"]))
+        realm = realms.get(name) or (products or {}).get(product)
         if not realm:
             return dataset
-        g = m.groupdict()
-        return ".".join(("CMIP7", realm, g["variable"], g["branding"], g["frequency"], g["region"], g["grid"],
-                         g["source"], g["experiment"], g["variant"]))
+        return f"CMIP7.{realm}.{product}"
     m = SHORT_DATASET.match(dataset)
     facets = name[:-3].split("_") if name.endswith(".nc") else []
     if not m or len(facets) < 8 or not all(facets[:8]):
@@ -149,6 +159,35 @@ def _loop_work(report: Path) -> str | None:
         return None
 
 
-def _with_work_id(f: Finding, realms: dict[str, str]) -> Finding:
-    dataset = work_dataset_id(f.dataset, f.path, realms)
+# A dataset as the rules see it in WORK: CMIP7.<realm>.<variable>.<branding>.<frequency>.<region>.<grid>.<source>.
+# <experiment>.<variant>
+WORK_DATASET = re.compile(r"CMIP7\.(?P<realm>[A-Za-z0-9-]+)\.(?P<product>(?:[^.]+\.){7}[^.]+)$")
+
+
+def loop_products(report: str | Path) -> dict[str, str]:
+    """Product (variable.branding.frequency.region.grid.source.experiment.variant) -> realm, from the dataset ids of
+    the loop reports next to this one (<run>/qa_<N>/qa_result_*.json), the latest first: every QA of the loop names
+    nearly every file of WORK (PATH003 at least), with its realm."""
+    loops = []
+    for directory in Path(report).resolve().parent.parent.glob("qa_[0-9]*"):
+        if directory.name[3:].isdigit():
+            loops += [(int(directory.name[3:]), r) for r in directory.glob("qa_result_*[0-9a-f].json")]
+    out: dict[str, str] = {}
+    for _, path in sorted(loops, reverse=True):
+        try:
+            raw = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        for severity in list(raw.get("fail", {}).values()) + [raw.get("error", {})]:
+            for messages in severity.values():
+                for datasets in messages.values():
+                    for dataset in datasets:
+                        m = WORK_DATASET.match(dataset)
+                        if m:
+                            out.setdefault(m["product"], m["realm"])
+    return out
+
+
+def _with_work_id(f: Finding, realms: dict[str, str], products: dict[str, str] | None = None) -> Finding:
+    dataset = work_dataset_id(f.dataset, f.path, realms, products)
     return f if dataset == f.dataset else Finding(f.severity, f.check, f.message, dataset, f.path)
