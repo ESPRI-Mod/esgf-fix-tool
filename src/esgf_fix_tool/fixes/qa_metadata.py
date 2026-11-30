@@ -1,6 +1,7 @@
 """Guarded metadata fixes for the reviewed CF and CMIP7 recommendation variants."""
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,14 @@ TENDENCIES = {
     "tntscpbl": "_due_to_stratiform_cloud_and_precipitation_and_boundary_layer_mixing",
 }
 OBSERVED_TEMPERATURE_METHODS = {
+    # The user-approved atmospheric mappings apply to ordinary means/points,
+    # including site series and already reconstructed monthly climatologies.
+    "time: mean",
+    "time: point",
+    "area: mean time: mean",
+    "area: mean where air time: mean",
+    "area: mean time: mean within years time: mean over years",
+    "area: mean where air time: mean within years time: mean over years",
     "time: maximum within days time: mean over days area: mean",
     "time: minimum within days time: mean over days area: mean",
     "area: depth: time: mean where sea",
@@ -77,7 +86,7 @@ def add_temperature_units_metadata(ds, var):
         expected = TEMPERATURES.get(var)
         value = "temperature: on_scale"
     current = (getattr(v, "standard_name", None), getattr(v, "units", None))
-    methods = getattr(v, "cell_methods", "")
+    methods = re.sub(r"\s+", " ", getattr(v, "cell_methods", "").strip())
     if current != expected:
         raise ValueError(f"Unreviewed temperature semantics for {var}: {current!r} (reviewed: {expected!r})")
     # tslsi is an absolute surface temperature for both means and instantaneous
@@ -318,6 +327,7 @@ TIME_NAMES = {
     "tmin": "Time Intervals",
     "tpt": "Time Points",
     "tclm": "Monthly Climatology",
+    "tclmdc": "Diurnal Mean",
     "tmaxavg": "Monthly Mean Daily Statistics",
     "tminavg": "Monthly Mean Daily Statistics",
 }

@@ -11,6 +11,7 @@ from .fixes import (
     bounds,
     climatology,
     coordinates,
+    diurnal_climatology,
     heat_transport,
     horizontal,
     hybrid,
@@ -148,6 +149,7 @@ class Batch:
                 if raw_equal(source[:],v.data):
                     v.data=None
         climatology.configure(self, preview)
+        diurnal_climatology.configure(self, preview)
         heat_transport.configure(self, preview)
         hybrid_centering.configure(self, preview)
         latitude_order.configure(self, preview)
@@ -193,7 +195,7 @@ class Batch:
 
     @property
     def rewrite(self):
-        if self.climatology is not None or self.heat_fields or self.hybrid_center_fields:
+        if self.climatology is not None or self.diurnal_climatology is not None or self.heat_fields or self.hybrid_center_fields:
             return True
         if any(v.reverse_dims or v.cyclic_shifts for v in self.variables.values()):
             return True
@@ -286,6 +288,8 @@ class Batch:
             options=layouts._creation_options(source,kept)
             if self.climatology is not None and isinstance(spec.chunks,list):
                 options['chunksizes'] = tuple(spec.chunks[i] for i in spec.order)
+            if self.diurnal_climatology is not None and isinstance(spec.chunks,list):
+                options['chunksizes'] = tuple(spec.chunks[i] for i in spec.order)
             if spec.name in self.hybrid_center_fields and isinstance(spec.chunks, list):
                 options['chunksizes'] = tuple(spec.chunks)
             dtype=source.datatype
@@ -304,7 +308,10 @@ class Batch:
             for spec in self.variables.values():
                 out=self._create(dst,spec)
                 layouts._raw(out)
-                if spec.name in self.hybrid_center_fields:
+                if spec.name in self.diurnal_fields:
+                    for slab, values in diurnal_climatology.averages(self.source[spec.origin], spec, self.diurnal_climatology):
+                        write_array(out, slab, values)
+                elif spec.name in self.hybrid_center_fields:
                     for slab, values in hybrid_centering.averages(self.source[spec.origin], spec):
                         write_array(out, slab, values)
                 elif spec.name in self.heat_fields:
@@ -342,7 +349,11 @@ class Batch:
             for spec in self.variables.values():
                 out=dst[spec.name]
                 layouts._raw(out)
-                if spec.name in self.hybrid_center_fields:
+                if spec.name in self.diurnal_fields:
+                    for slab, expected in diurnal_climatology.averages(self.source[spec.origin], spec, self.diurnal_climatology):
+                        if not raw_equal(out[slab], expected):
+                            raise ValueError(f'Diurnal climatological mean differs for {spec.name}')
+                elif spec.name in self.hybrid_center_fields:
                     for slab, expected in hybrid_centering.averages(self.source[spec.origin], spec):
                         if not raw_equal(out[slab], expected):
                             raise ValueError(f'Adjacent-interface mean differs for {spec.name}')
@@ -466,7 +477,7 @@ class Batch:
     def nco(self):
         """Retain NCO for a standalone permutation; compound transforms use one Python pass."""
         explicit=[s for s in self.layouts if s.params.get('backend')=='nco']
-        eligible=(len(self.layouts)==1 and not self.custom_hooks and self.climatology is None and not self.heat_fields and not self.hybrid_center_fields and not any(v.reverse_dims or v.cyclic_shifts for v in self.variables.values()))
+        eligible=(len(self.layouts)==1 and not self.custom_hooks and self.climatology is None and self.diurnal_climatology is None and not self.heat_fields and not self.hybrid_center_fields and not any(v.reverse_dims or v.cyclic_shifts for v in self.variables.values()))
         if {v.origin for v in self.variables.values() if v.origin is not None} != set(self.source.variables):
             eligible=False
         if eligible:

@@ -24,6 +24,31 @@ The rule catalogues ship inside the package; nothing else needs to be downloaded
 
 ## Usage
 
+### Monthly diurnal climatologies (`tclmdc`, `1hr`)
+
+C128 handles the reviewed `tclmdc-u-hxy-u` XIOS representation with daily records and 24 hourly slots:
+`variable(time=1826,time3=24,lat,lon)` becomes `variable(time=288,lat,lon)` for a five-year file.
+The output order is January hours 00–01 through 23–24, February hours 00–01 through 23–24, and so on.
+Each value is the mean of all valid daily samples for that calendar month and hour, across the file's
+whole period; leap days contribute normally. Missing samples do not contribute and all-missing cells
+remain missing. This is an equal-day mean, not an equal-year mean.
+
+The file remains unique, with the same name and global metadata. `time` retains its units/calendar,
+uses `long_name="Diurnal Mean"` and `climatology="time_bnds"` (no `bounds` attribute). The 288 bounds
+span the first and last contributing hourly intervals. Time values use the 15th of each month in a
+representative year, at hourly midpoints. Scientific `cell_methods` retain the spatial clause followed by
+`time: mean within days time: mean over days time: mean over years`.
+
+Recreate the plan after updating the tool. C128 is selected by the product's observed temporal diagnostics,
+including the `Diurnal Mean` long-name recommendation. C066 uses the same numerical preparation if
+selected alone. Preflight refuses incomplete filename years, mismatched record counts, unrecognised time
+values, hourly slots other than 0.5–23.5, or packed/unsupported scientific fields. One combined atomic
+rewrite retains compression and validates both averages and unchanged arrays. Existing corrected files
+are validated without averaging them again. Run QA/QC afterwards to check the installed WCRP plugin's
+interpretation; a compatible checker result cannot be guaranteed by the local numerical tests.
+
+### QA / FIX loop
+
 Three commands for the QA ↔ FIX loop. `apply` also handles the approved ATM/SRF
 overlaps automatically; [`deduplicate`](#deduplicate-atmsrf-overlaps) remains available separately.
 Work on an **independent staging copy** of the files, never on the simulation output itself.

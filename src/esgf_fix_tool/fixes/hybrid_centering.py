@@ -35,7 +35,8 @@ def _verify_centers(source, output):
             raise ValueError("The centered edt/evu field must have 79 or 95 levels")
         values, pairs = hybrid._normalization_values(ds)
         if (
-            not np.array_equal(ds["lev"][:], values)
+            getattr(ds["lev"], "standard_name", "") != hybrid.STANDARD_NAME
+            or not np.array_equal(ds["lev"][:], values)
             or ds["lev"].bounds != "lev_bnds"
             or ds["lev_bnds"].dimensions != ("lev", "bnds")
             or not np.array_equal(ds["lev_bnds"][:], pairs)

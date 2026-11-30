@@ -51,14 +51,27 @@
   fix: normalize_hybrid_coordinate
   params: {}
 
+- id: C104s
+  check: \[CMIP7\] \[COORD(?:001|012)\] (?:Coordinate identity and structure|Parametric vertical coordinate)$
+  message: "Coordinate 'alevel' could not be verified\\. Expected is a generic vertical coordinate with out_name 'lev'\\. Variable 'lev' has no standard_name, which is required to select a model_level_coordinate\\.$"
+  dataset: '(?:CMIP7\.ATM\.(?:edt|evu)\.tpt-al-hs-u\.subhr\.|CMIP7\.(?:[^.]+\.){6}subhr\.(?:edt|evu)\.tpt-al-hs-u\.)'
+  action: fix
+  fix: set_var_attr_if_matches
+  params:
+    var: lev
+    attr: standard_name
+    expected: ''
+    value: atmosphere_hybrid_sigma_pressure_coordinate
+  note: User-confirmed missing standard_name on edt/evu site outputs. Add only the absent/empty attribute through the existing guarded attribute recipe; do not invoke monthly interface-to-center averaging on site products. No level, coefficient or scientific-value change is authorized by this rule. Flat and final DRS layouts are supported.
+
 - id: C104
-  check: \[CMIP7\] \[COORD012\] Parametric vertical coordinate$
+  check: \[CMIP7\] \[COORD(?:001|012)\] (?:Coordinate identity and structure|Parametric vertical coordinate)$
   message: Coordinate 'alevel' could not be verified\..*(?:Variable 'lev' has no standard_name,|No model_level_coordinate .*standard_name='Pressure at interface of vertical levels';).*
-  dataset: CMIP7\.ATM\.(edt|evu)\.
+  dataset: '(?:CMIP7\.ATM\.(?:edt|evu)\.tavg-al-hxy-u\.|CMIP7\.(?:[^.]+\.){6}mon\.(?:edt|evu)\.tavg-al-hxy-u\.)'
   action: fix
   fix: center_hybrid_interfaces
   params: {}
-  note: LMDZ method confirmed on 2026-11-12. Average adjacent interfaces for edt/evu, 80 to 79 or 96 to 95 levels, and use the corresponding supplied center coefficients/bounds. Preserve science metadata and compression; mask a pair if either interface is missing. One atomic rewrite with numerical verification.
+  note: LMDZ method confirmed on 2026-11-12. Average adjacent interfaces for edt/evu, 80 to 79 or 96 to 95 levels, and use the corresponding supplied center coefficients/bounds. Always set lev:standard_name=atmosphere_hybrid_sigma_pressure_coordinate through the shared normalization, including already-centered files. Match flat and final DRS datasets without model/experiment restrictions. Preserve science metadata and compression; mask a pair if either interface is missing. One atomic rewrite with numerical verification.
 
 - id: C107
   check: \[CF-Conventions\] §4\.3 Vertical Coordinate$

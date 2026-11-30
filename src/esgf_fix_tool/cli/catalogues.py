@@ -8,6 +8,7 @@ import typer
 DEFAULT_RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
 PRIORITY = (
     "post_apply",
+    "diurnal_climatology",
     "basin_coordinates",
     "variable_attributes",
     "standard_name_modifiers",

@@ -1,6 +1,7 @@
 # Compatibility entry point: rules now live in the thematic catalogues below.
 # Includes are relative to this file and loaded once, in this reviewed priority order.
 include:
+  - diurnal_climatology.yaml
   - basin_coordinates.yaml
   - variable_attributes.yaml
   - coordinate_metadata.yaml

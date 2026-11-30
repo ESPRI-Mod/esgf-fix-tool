@@ -1,0 +1,10 @@
+# One numerical transformation, selected by any of its observed QA symptoms.
+# Read-only preflight validates the exact XIOS signature and whole-year range.
+- id: C128
+  check: '(?:\[CF-Conventions\] (?:§3\.1 Units|§4\.4 Time Coordinate|§5 Coordinate Systems|§7\.4 Climatological Statistics)|\[CMIP7\] \[(?:COORD002|COORD004|COORD008|TIME001)\].*|\[Compatibility\] xarray open_mfdataset.*)'
+  message: '.*(?:time|Time|climatolog|axis T).*'
+  dataset: 'CMIP7\..*(?:\.tclmdc-u-hxy-u\.1hr\.|\.1hr\.[^.]+\.tclmdc-u-hxy-u\.)'
+  action: fix
+  fix: rebuild_diurnal_climatology
+  params: {}
+  note: User-approved monthly diurnal climatology (2026-11-30). Daily records with 24 hourly slots become 288 records on time (month then hour), with valid-sample daily means across all years. Validate whole calendar years from the filename and the observed XIOS hourly-tick/year-reset bug. Use time:climatology=time_bnds and time:long_name=Diurnal Mean, remove time3, retain scientific metadata/compression and filename. Stream one verified atomic rewrite; refuse other source structures. No source_id or experiment restriction.
