@@ -74,6 +74,7 @@ SEMANTICS = [
     [
         "area: mean time: mean",
         "time: point",
+        "area: point time: point",  # the amip subhr site series
         "area:  mean time: mean within years\n time: mean over years",
     ],
 )

@@ -45,6 +45,7 @@ OBSERVED_TEMPERATURE_METHODS = {
     # including site series and already reconstructed monthly climatologies.
     "time: mean",
     "time: point",
+    "area: point time: point",  # site series (amip subhr ta, tas, ts, tnt*): instantaneous values at points
     "area: mean time: mean",
     "area: mean where air time: mean",
     "area: mean time: mean within years time: mean over years",
