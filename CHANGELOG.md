@@ -4,23 +4,7 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
-## [0.20.0] - 2026-11-30
-
-### Fixed
-
-- C104s reuses the guarded attribute recipe for the missing `lev:standard_name` in edt/evu
-  `tpt-al-hs-u` subhourly site outputs (the four files in the AMIP report). This rule does not
-  interpolate the site series or alter vertical values; C104 retains the separate monthly-grid scope.
-- C104/C103e also match edt/evu in final DRS layouts and recognize the earlier COORD001 wording.
-  The existing hybrid normalization already sets `lev:standard_name` to
-  `atmosphere_hybrid_sigma_pressure_coordinate`; its presence is now checked explicitly by the
-  edt/evu final verifier. Already-centered files only repair coordinates/metadata, never average again.
-- C075 accepts ordinary `time: mean`/`time: point`, expanded `area: mean time: mean` and monthly
-  climatology clauses, including variable whitespace. Retain exact variable/units/standard-name
-  checks for the user-approved absolute temperatures and eleven atmospheric tendencies; numerical
-  data, units and standard names are unchanged. No new temperature rule is needed.
-
-## [0.19.0] - 2026-11-30
+## [Unreleased]
 
 ### Added
 
@@ -31,6 +15,27 @@ A new or changed rule is at least a minor version: it changes what the tool does
   observed yearly-reset hourly-tick bug. Remove `time3`; preserve filename, spatial coordinates,
   scientific attributes, masks and compression. Use one streamed, verified atomic rewrite.
 - C066 delegates the same product to C128's numerical method instead of relabelling invalid time bounds.
+
+### Fixed
+
+- Final QA (a report on the DRS): a file not found in a realm folder of WORK (`WORK/CMIP7/<realm>/`: moved, renamed,
+  or WORK laid out flat as on scen7-vl/hl) now gets the realm its product had in the loop reports next to it
+  (`../qa_<N>`), instead of keeping its DRS id: the rules limited to a realm (C107a, `CMIP7.ATM.`, the 158
+  `lev_bnds` findings of scen7-vl) apply again.
+- When a DRS finding still has no realm, `classify` says so (`no realm : N findings of the DRS…`) and counts it in
+  the summary (`no_realm` in `<report>.classify.json`), instead of silently leaving the rules scoped to a realm out.
+- C104s reuses the guarded attribute recipe for the missing `lev:standard_name` in edt/evu
+  `tpt-al-hs-u` subhourly site outputs (the four files in the AMIP report). This rule does not
+  interpolate the site series or alter vertical values; C104 retains the separate monthly-grid scope.
+- C104/C103e also match edt/evu in final DRS layouts and recognize the earlier COORD001 wording.
+  The existing hybrid normalization already sets `lev:standard_name` to
+  `atmosphere_hybrid_sigma_pressure_coordinate`; its presence is now checked explicitly by the
+  edt/evu final verifier. Already-centered files only repair coordinates/metadata, never average again.
+- C075 accepts ordinary `time: mean`/`time: point`, expanded `area: mean time: mean`, monthly
+  climatology clauses and the site series' `area: point time: point` (the 26 amip `subhr` temperatures),
+  including variable whitespace. Retain exact variable/units/standard-name checks for the user-approved
+  absolute temperatures and eleven atmospheric tendencies; numerical data, units and standard names are
+  unchanged. No new temperature rule is needed.
 
 ## [0.18.0] - 2026-11-27
 

@@ -40,6 +40,7 @@ def run(
         "checker_errors": len(c.report.errors),
         "known_checker_errors": {rid: n for rid, n in Counter(m.rule.id for _, m in c.known_errors).items()},
         "unknown_checker_errors": len(c.unknown_errors),
+        "no_realm": c.report.no_realm,
     }
     # Next to the report, for tools that follow the loop (etb todo): what this classification said.
     try:
@@ -64,6 +65,9 @@ def run(
         notes = Counter(m.rule.id for _, m in c.known_errors)
         print(f"known checker errors (a checker bug, not the file): {len(c.known_errors)} "
               f"({len({e.path for e, _ in c.known_errors})} files) {dict(notes)}")
+    if c.report.no_realm:
+        print(f"no realm   : {c.report.no_realm} findings of the DRS whose realm (ATM, OCE, SRF...) was not found, "
+              "neither in WORK's folders nor in the loop reports: the rules limited to a realm do not apply to them")
     by_outcome = Counter(str(b.outcome) for b in blocking)
     print(f"blocking   : {len(blocking)} findings in {len({b.finding.path for b in blocking})} files {dict(by_outcome)}")
     by_rule = Counter((b.match.rule.id, b.outcome) if b.match else ("-", b.outcome) for b in blocking)
