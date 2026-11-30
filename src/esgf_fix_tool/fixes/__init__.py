@@ -76,6 +76,7 @@ from . import (
     cleanup,  # noqa: F401
     climatology,  # noqa: F401
     coordinates,  # noqa: F401
+    diurnal_climatology,  # noqa: F401
     final_coordinates,  # noqa: F401
     grid_labels,  # noqa: F401
     heat_transport,  # noqa: F401

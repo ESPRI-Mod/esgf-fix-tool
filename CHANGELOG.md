@@ -6,6 +6,16 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ## [Unreleased]
 
+### Added
+
+- C128 reconstructs `tclmdc-u-hxy-u` / `1hr` monthly diurnal climatologies from the reviewed XIOS
+  daily-record / 24-hour-slot representation. Every calendar month and hourly slot is averaged across all
+  valid contributing days, producing one `time=288` axis, `time:climatology="time_bnds"` and
+  `time:long_name="Diurnal Mean"`. Filename periods must cover complete years and agree with the
+  observed yearly-reset hourly-tick bug. Remove `time3`; preserve filename, spatial coordinates,
+  scientific attributes, masks and compression. Use one streamed, verified atomic rewrite.
+- C066 delegates the same product to C128's numerical method instead of relabelling invalid time bounds.
+
 ### Fixed
 
 - Final QA (a report on the DRS): a file not found in a realm folder of WORK (`WORK/CMIP7/<realm>/`: moved, renamed,
@@ -14,6 +24,18 @@ A new or changed rule is at least a minor version: it changes what the tool does
   `lev_bnds` findings of scen7-vl) apply again.
 - When a DRS finding still has no realm, `classify` says so (`no realm : N findings of the DRS…`) and counts it in
   the summary (`no_realm` in `<report>.classify.json`), instead of silently leaving the rules scoped to a realm out.
+- C104s reuses the guarded attribute recipe for the missing `lev:standard_name` in edt/evu
+  `tpt-al-hs-u` subhourly site outputs (the four files in the AMIP report). This rule does not
+  interpolate the site series or alter vertical values; C104 retains the separate monthly-grid scope.
+- C104/C103e also match edt/evu in final DRS layouts and recognize the earlier COORD001 wording.
+  The existing hybrid normalization already sets `lev:standard_name` to
+  `atmosphere_hybrid_sigma_pressure_coordinate`; its presence is now checked explicitly by the
+  edt/evu final verifier. Already-centered files only repair coordinates/metadata, never average again.
+- C075 accepts ordinary `time: mean`/`time: point`, expanded `area: mean time: mean`, monthly
+  climatology clauses and the site series' `area: point time: point` (the 26 amip `subhr` temperatures),
+  including variable whitespace. Retain exact variable/units/standard-name checks for the user-approved
+  absolute temperatures and eleven atmospheric tendencies; numerical data, units and standard names are
+  unchanged. No new temperature rule is needed.
 
 ## [0.18.0] - 2026-11-27
 

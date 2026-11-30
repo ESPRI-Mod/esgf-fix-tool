@@ -70,7 +70,7 @@
   fix: add_temperature_units_metadata
   params:
     var: '{var}'
-  note: Use on_scale for the reviewed absolute temperatures and difference for air-temperature tendencies in K s-1.
+  note: Use on_scale for the reviewed absolute temperatures (including ta/tas/ts with air_temperature or surface_temperature in K) and difference for the eleven reviewed tendency_of_air_temperature variants in K s-1 (tnt/tnta/tntc/tntd/tntmp/tntpbl/tntr/tntrlcs/tntrscs/tntscp/tntscpbl). Ordinary means, points and monthly climatologies are supported. Only add units_metadata; preserve units, standard_name and numerical values. No model/experiment restriction.
 
 - id: C076
   check: \[CF-Conventions\] §3\.1\.2 Temperature units$

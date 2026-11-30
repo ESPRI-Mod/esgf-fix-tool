@@ -27,7 +27,7 @@
 - id: C103e
   check: \[CMIP7\] \[COORD008\] Coordinate bounds$
   message: It is required for 'lev' to have a 'bounds' attribute according to its coordinate definition\.$
-  dataset: CMIP7\.ATM\.(edt|evu)\.
+  dataset: '(?:CMIP7\.ATM\.(?:edt|evu)\.tavg-al-hxy-u\.|CMIP7\.(?:[^.]+\.){6}mon\.(?:edt|evu)\.tavg-al-hxy-u\.)'
   action: fix
   fix: center_hybrid_interfaces
   params: {}

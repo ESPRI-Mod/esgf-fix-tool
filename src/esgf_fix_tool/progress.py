@@ -16,6 +16,7 @@ TITLES = {
     'clean_retired_metadata': 'Suppression des variables et dimensions techniques inutilisées',
     'harmonize_main_description': 'Description commune des fichiers ta/zg à six heures',
     'rebuild_monthly_climatology': 'Reconstruction des douze moyennes climatologiques mensuelles',
+    'rebuild_diurnal_climatology': 'Reconstruction des 288 moyennes climatologiques diurnes mensuelles',
     'normalize_hybrid_coordinate': 'Normalisation de lev et de ses bornes avec P_REF=101325 Pa',
     'fix_ice_passage_sector': 'Labels des quatre passages de glace',
     'convert_ice_radius': 'Conversion des rayons effectRadIc en microns',

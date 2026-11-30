@@ -500,6 +500,11 @@ def fix_dr_histogram(ds, coordinate: str) -> bool:
 
 
 def _finish_climatology(source, output):
+    with netCDF4.Dataset(output) as result:
+        if getattr(result, "temporal_label", "") == "tclmdc":
+            from .diurnal_climatology import verify
+
+            return verify(source, output)
     # netCDF-4 can resurrect the old bounds attribute after a variable rename and close.
     with netCDF4.Dataset(output, "a") as ds:
         time = ds["time"]
@@ -520,6 +525,10 @@ def _finish_climatology(source, output):
 
 def _verify_climatology(source, output):
     with netCDF4.Dataset(output) as ds:
+        if getattr(ds, "temporal_label", "") == "tclmdc":
+            from .diurnal_climatology import verify
+
+            return verify(source, output)
         if (
             "bounds" in ds["time"].ncattrs()
             or getattr(ds["time"], "climatology", "") != "climatology_bnds"
@@ -534,6 +543,10 @@ def _verify_climatology(source, output):
     verify_final=_verify_climatology,
 )
 def fix_climatology_reference(ds, _metadata_only=False) -> bool:
+    if getattr(ds, "temporal_label", "") == "tclmdc":
+        from .diurnal_climatology import rebuild_diurnal_climatology
+
+        return rebuild_diurnal_climatology(ds)
     if (
         not _metadata_only
         and getattr(ds, "temporal_label", "") == "tclm"
