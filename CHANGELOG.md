@@ -4,6 +4,33 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Fixed
+
+- Automatically retire the approved g245 copy of co2mass_tavg-u-hm-u when the same-period g243
+  series (or its renamed g010 output) has identical decoded values, masks, ordered time coordinates,
+  units and time bounds. Keep the existing ATM/SRF and retired CHM policies separate.
+  Exclude the validated secondary copy from preparation before checking filename collisions, apply
+  g010 and the basename correction to g243, then revalidate and unlink g245 after workers close.
+  Respect dry-run, --only-under, failed-keeper retention, audit logs and replay; never rewrite science.
+
+- Compose all g131 river-grid corrections through their reported source/final bounds names: C117 now
+  accepts bounds_lat, lat_bounds and bounds_lon before or after C067/C068, alongside C118/C121.
+  The combined regression verifies latitude reversal, longitude rotation, double precision, bounds
+  names/dimensions, missing registry comments and time long_name in one rewrite with zlib 2 retained.
+- Extend the existing co2mass global-mean grid correction and paired filename synchronization to
+  g243/g245. Preserve collision refusal: overlapping source-grid outputs are never overwritten or deleted.
+- Correct the four-passage sector label canadian_archipelego to canadian_archipelago using C105,
+  preserving the line indices and scientific data. New labels use the corrected spelling as well.
+
+- Restore the C118 composition fix absent from the published 0.22.0 tree: final verification resolves
+  input and output coordinate/bounds aliases independently and compares their expected values exactly.
+  Renaming bounds_lat/lat_bounds to lat_bnds or widening float32 to float64 no longer causes a false
+  failure after the grouped rewrite. Keep scientific tile verification and atomic replacement.
+- C118 also selects associated COORD008 latitude-bounds ordering diagnostics for the reviewed g131
+  areacellr/rivi/rivo products (flat and DRS layouts), using the same single-rewrite method.
+
 ## [0.22.0] - 2026-12-01
 
 ### Added

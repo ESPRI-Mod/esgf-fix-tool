@@ -17,6 +17,8 @@ OCEAN_TRANSECTS = {"hfacrossline", "mfo", "sfacrossline"}
 ICE_TRANSECTS = {"siareaacrossline", "simassacrossline", "sisnmassacrossline"}
 GRID_MAPPING = {
     ("g111", "hm", "glb"): "g010",
+    ("g243", "hm", "glb"): "g010",
+    ("g245", "hm", "glb"): "g010",
     ("g112", "hm", "glb"): "g010",
     ("g112", "hm", "nh"): "g011",
     ("g112", "hm", "sh"): "g012",
@@ -44,7 +46,9 @@ def _check_horizontal_mean(ds, main, source, region):
         raise ValueError(
             "Unexpected zostoga geometry for the reviewed grid-label override"
         )
-    if source == "g111":
+    # The source mesh does not describe this already reduced global scalar.
+    # Keep the product/shape guards even when the CM7 source grid differs.
+    if source in ("g111", "g243", "g245"):
         expected_brand = "co2mass_tavg-u-hm-u" if name == "co2mass" else None
     elif region == "glb":
         expected_brand = f"{name}_tavg-u-hm-sea" if name in OCEAN_GLOBALS else None

@@ -592,6 +592,27 @@ way. `--fail-fast` retains the original whole-file refusal. The Python API uses
 this behavior when `continue_on_error=True` is requested.
 
 
+### Identical co2mass series on g243 and g245
+
+For `ATM/co2mass_tavg-u-hm-u_mon_glb`, cleanup keeps the `g243` series and deletes
+its `g245` copy only for the same model, experiment, variant and exact filename
+period. It requires identical decoded scientific values and masks, ordered time
+coordinates, units and time bounds. The renamed `g010` output is also recognized
+as the keeper. Missing, ambiguous or different peers are retained and logged.
+
+This policy runs without a QA rule. Read-only plan preparation and apply skip
+the validated secondary copy before checking competing filename targets. When
+C091/C097 select the grid correction, apply changes only the kept file's
+`grid_label` and basename to `g010`, without rewriting the scalar series. After
+all workers close, cleanup validates the pair again before unlinking `g245`.
+Without a selected grid fix, standalone cleanup leaves the kept file named `g243`.
+The earlier temporary exclusions of C091/C097 are no longer needed for this pair.
+
+The `--only-under`, `--dry-run`, failed-keeper and replay guards also apply here.
+Logs identify `operation="co2mass-grid-deduplication"`; the summary reports
+`co2mass_deleted`, `co2mass_would_delete`, `co2mass_missing_keeper`,
+`co2mass_failed` and, on replay, `co2mass_already_removed` separately.
+
 ### Retired global chemistry climatologies
 
 The cleanup stage used by `deduplicate` and ordinary `apply` also removes exactly

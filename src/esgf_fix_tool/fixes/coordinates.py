@@ -399,9 +399,13 @@ def promote_coordinate_to_double(ds, var):
     """Widen an explicitly requested coordinate/bounds array, never science data."""
     from .auxiliary import replace_auxiliary
 
+    # QA may report the original bounds name while C067 has already renamed it.
+    # Resolve both spellings to the same coordinate role before widening it.
+    var = {"bounds_lat": "lat_bnds", "lat_bounds": "lat_bnds",
+           "bounds_lon": "lon_bnds"}.get(var, var)
     aliases = {
         "lat": ("lat", "latitude"), "lon": ("lon", "longitude"),
-        "lat_bnds": ("lat_bnds", "bounds_lat", "vertices_latitude"),
+        "lat_bnds": ("lat_bnds", "bounds_lat", "lat_bounds", "vertices_latitude"),
         "lon_bnds": ("lon_bnds", "bounds_lon", "vertices_longitude"),
         "depth": ("depth",),
         "lev": ("lev", "presinter", "presniv"),

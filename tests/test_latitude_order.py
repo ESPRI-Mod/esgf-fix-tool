@@ -11,15 +11,15 @@ from esgf_fix_tool.data_integrity import _slices
 from esgf_fix_tool.plan import FixPlan, Step
 
 
-def make(path, var, fmt, reversed_endpoints):
+def make(path, var, fmt, reversed_endpoints, coordinate_dtype='f8', bounds_name='lat_bnds', bounds_dim='bnds'):
     lat=np.arange(89.75,-90.,-.5)
     with netCDF4.Dataset(path,'w',format=fmt) as ds:
         ds.variable_id=var;ds.grid_label='g131';ds.history='Original global history'
-        for n,size in [('time',2),('lat',360),('lon',3),('bnds',2)]:ds.createDimension(n,size)
-        ds.createVariable('lat','f8',('lat',))[:]=lat
-        ds['lat'].standard_name='latitude';ds['lat'].units='degrees_north';ds['lat'].bounds='lat_bnds'
+        for n,size in [('time',2),('lat',360),('lon',3),(bounds_dim,2)]:ds.createDimension(n,size)
+        ds.createVariable('lat',coordinate_dtype,('lat',))[:]=lat
+        ds['lat'].standard_name='latitude';ds['lat'].units='degrees_north';ds['lat'].bounds=bounds_name
         bounds=np.column_stack((lat-.25,lat+.25))
-        ds.createVariable('lat_bnds','f8',('lat','bnds'))[:]=bounds[:,::-1] if reversed_endpoints else bounds
+        ds.createVariable(bounds_name,coordinate_dtype,('lat',bounds_dim))[:]=bounds[:,::-1] if reversed_endpoints else bounds
         dims=('lat','lon') if var=='areacellr' else ('time','lat','lon')
         shape=tuple(len(ds.dimensions[n]) for n in dims)
         data=np.arange(np.prod(shape),dtype='f4').reshape(shape);data.flat[7]=1e20

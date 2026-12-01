@@ -1,6 +1,6 @@
 - id: C097
   check: '\[CMIP7\] \[ATTR005\] Consistency: Filename vs Global Attributes$'
-  message: Filename component 'grid_label' \('(?P<source>g111|g112)'\) does not match global attribute \('(?P<target>g010|g011|g012|g014)'\)\.$
+  message: Filename component 'grid_label' \('(?P<source>g111|g112|g243|g245)'\) does not match global attribute \('(?P<target>g010|g011|g012|g014)'\)\.$
   action: fix
   fix: sync_filename_grid_label
   params:
@@ -48,12 +48,12 @@
 - id: C091
   check: '\[CMIP7\] \[COORD011\] Registered grid-label recommendation$'
   message: >-
-    The file uses grid_label='(?P<source>g111|g112)', but for horizontal_label='hm' and region='glb' it is recommended to use the registered grid_label='g010'\.$
-  dataset: '(?:CMIP7\.ATM\.co2mass\.tavg-u-hm-u\.mon\.glb\.g111|CMIP7\.OCE\.(bigthetao|masso|so|sos|thetao|tos|volo)\.tavg-u-hm-sea\.mon\.glb\.g112)\.[^.]+\.[^.]+\.[^.]+$'
+    The file uses grid_label='(?P<source>g111|g112|g243|g245)', but for horizontal_label='hm' and region='glb' it is recommended to use the registered grid_label='g010'\.$
+  dataset: '(?:CMIP7\.ATM\.co2mass\.tavg-u-hm-u\.mon\.glb\.(?:g111|g243|g245)|CMIP7\.OCE\.(bigthetao|masso|so|sos|thetao|tos|volo)\.tavg-u-hm-sea\.mon\.glb\.g112)\.[^.]+\.[^.]+\.[^.]+$'
   action: fix
   fix: set_reduced_grid_label
   params: {source: "{source}", horizontal: hm, region: glb, target: g010}
-  note: One atmospheric time series and seven ocean reductions with singleton y/x.
+  note: Atmospheric co2mass time series from g111/g243/g245 and seven ocean reductions with singleton y/x. Synchronize the basename in the same apply transaction; refuse collisions.
 
 - id: C092
   check: '\[CMIP7\] \[COORD011\] Registered grid-label recommendation$'

@@ -10,7 +10,7 @@ from .reviewed_structures import delete_variables, finite, set_attrs
 
 ICE_PASSAGES = (
     "fram_strait",
-    "canadian_archipelego",
+    "canadian_archipelago",
     "barents_opening",
     "bering_strait",
 )
