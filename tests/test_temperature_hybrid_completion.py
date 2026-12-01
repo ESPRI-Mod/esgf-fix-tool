@@ -171,7 +171,9 @@ def test_edt_evu_missing_name_matches_flat_and_drs(tmp_path, name, drs, code, ti
 
 @pytest.mark.parametrize("name", ["edt", "evu"])
 @pytest.mark.parametrize("drs", [False, True])
-def test_site_missing_name_uses_metadata_only(tmp_path, monkeypatch, name, drs):
+def test_site_missing_name_is_centered_on_sites(name, drs):
+    # The label-only fix of 0.19.0 is gone: the site interfaces are centred (C104s);
+    # the site averaging itself is tested in test_hybrid_centering.py.
     dataset = (
         f"CMIP7.CMIP.IPSL.MODEL.amip.r1i1p1f1.glb.subhr.{name}.tpt-al-hs-u.g111.v20261130"
         if drs
@@ -185,37 +187,4 @@ def test_site_missing_name_uses_metadata_only(tmp_path, monkeypatch, name, drs):
         "/copy.nc",
     )
     match = RuleSet.load(*default_rule_paths()).match(finding)
-    assert match.rule.id == "C104s" and match.rule.fix == "set_var_attr_if_matches"
-    p = tmp_path / f"{name}.nc"
-    with netCDF4.Dataset(p, "w") as ds:
-        ds.createDimension("time", 2)
-        ds.createDimension("lev", 3)
-        ds.createDimension("site", 2)
-        ds.createVariable("lev", "f8", ("lev",))[:] = [10, 20, 30]
-        ds.createVariable(name, "f4", ("time", "lev", "site"))[:] = np.arange(
-            12
-        ).reshape(2, 3, 2)
-
-    def refuse(*args):
-        raise AssertionError("A site standard_name update must not rewrite science")
-
-    monkeypatch.setattr(Batch, "write", refuse)
-    q = FixPlan(
-        "t",
-        "r",
-        {
-            str(p): [
-                Step(
-                    match.rule.id,
-                    match.rule.fix,
-                    match.rule.resolve_params(match.groups),
-                )
-            ]
-        },
-    )
-    assert apply_plan(q, tmp_path / "log")["changed"] == 1
-    with netCDF4.Dataset(p) as ds:
-        assert ds["lev"].standard_name == "atmosphere_hybrid_sigma_pressure_coordinate"
-        np.testing.assert_array_equal(ds["lev"][:], [10, 20, 30])
-        np.testing.assert_array_equal(ds[name][:], np.arange(12).reshape(2, 3, 2))
-    assert apply_plan(q, tmp_path / "again")["changed"] == 0
+    assert match.rule.id == "C104s" and match.rule.fix == "center_hybrid_interfaces"
