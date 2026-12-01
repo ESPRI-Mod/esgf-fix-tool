@@ -88,3 +88,30 @@ def test_real_gaps_and_axis_shifts_of_ordinary_series_are_never_waived(tmp_path,
     # cltcalipso (1 January 00:00 missing every year): not waived either, filled by decision (C122c)
     cltcalipso = f"CMIP7.ATM.cltcalipso.tpt-u-hxy-u.3hr.glb.g111.{HIST}"
     assert outcome(tmp_path, rules, SERIES_GAP, cltcalipso) == (Outcome.FIX, "C122c")
+
+
+AMIP = "IPSL-CM6-ESMCO2.amip.r1i1p1f1"
+DIURNAL_MIDPOINTS = ("[CMIP7] [TIME001] Check Time Squareness ",
+                     ("288 time values do not match the midpoints of their climatology intervals. First incident at "
+                      "index 0: the file contains 9876.020833 (decoded: 2006-01-15 00:30)."))
+DIURNAL_GAP = ("[Continuity] Time continuity",
+               ("Gap in time axis (between files) - previous 2016-12-15 23:30:00 - current 2020-01-15 00:30:00 - "
+                "delta-t 1125.0416666666667 days"))
+
+
+@pytest.mark.parametrize("finding,dataset,rule", [
+    (MIDPOINTS, f"CMIP7.ATM.pfull.tclm-al-hxy-u.mon.glb.g111.{AMIP}", "W002"),
+    (TCLM_GAP, f"CMIP7.ATM.phalf.tclm-alh-hxy-u.mon.glb.g111.{AMIP}", "W003"),
+    (DIURNAL_MIDPOINTS, f"CMIP7.ATM.rlut.tclmdc-u-hxy-u.1hr.glb.g111.{AMIP}", "W002"),   # not C128 any more
+    (DIURNAL_GAP, f"CMIP7.ATM.rsdt.tclmdc-u-hxy-u.1hr.glb.g111.{AMIP}", "W003"),
+])
+def test_climatology_waivers_widened_to_amip_and_the_diurnal_climatologies(tmp_path, rules, finding, dataset, rule):
+    """amip QA 5: the rebuilt tclmdc files keep the date convention and one climatology per file."""
+    assert outcome(tmp_path, rules, finding, dataset) == (Outcome.WAIVED, rule)
+
+
+def test_the_diurnal_rebuild_still_claims_the_raw_xios_files(tmp_path, rules):
+    finding = ("[CF-Conventions] §3.1 Units", "units for time3, \"days since ?\" are not recognized by UDUNITS")
+    dataset = f"CMIP7.ATM.rlut.tclmdc-u-hxy-u.1hr.glb.g111.{AMIP}"
+    assert outcome(tmp_path, rules, finding, dataset) == (Outcome.FIX, "C128")
+
