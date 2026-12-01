@@ -314,7 +314,7 @@
   check: \[CMIP7\] \[COORD002\] Data-variable coordinate order$
   message: '''(?P<var>[^'']+)'' dimensions in netCDF/C order are \[''time'', ''(?:lev|presinter)'', ''site''\]; coordinate
     IDs \[''(?:alevel|alevhalf)'', ''site'', ''time1''\] require \[''time'', ''site'', ''lev''\] as their required order\.$'
-  dataset: CMIP7\.[^.]+\.[^.]+\.tpt-[^.]+-hs-[^.]+\.subhr\.
+  dataset: CMIP7\.[^.]+\.(?!(?:edt|evu)\.)[^.]+\.tpt-[^.]+-hs-[^.]+\.subhr\.   # edt/evu: centered and ordered by C104s/C104t
   action: fix
   fix: fix_data_layout
   params:
