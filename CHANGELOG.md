@@ -25,6 +25,16 @@ A new or changed rule is at least a minor version: it changes what the tool does
   come in; C126 (the site transposition) leaves edt/evu to it, so both never meet on one file. Decided on
   2026-12-01.
 
+### Fixed
+
+- Shared polygon detection returns false for derived non-hxy products carrying g243/g245, allowing
+  ordinary latitude/time bounds corrections. C071/C072 select hxy products only, in flat and DRS
+  layouts. Explicit polygon renames in stale/manual plans still refuse non-hxy inputs.
+- C002c adds the exact single CV value for a missing comment through `fix_registry_comment`.
+  Preserve description and existing nonempty comments; refuse ambiguous lists and cluster placeholders.
+- C083c removes a cell_measures attribute when the selected CV entry defines none, through the
+  existing guarded attribute-deletion recipe. Preserve area variables and scientific arrays.
+
 ## [0.21.0] - 2026-12-01
 
 ### Changed

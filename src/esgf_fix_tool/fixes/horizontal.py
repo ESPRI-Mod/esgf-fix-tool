@@ -67,7 +67,9 @@ def icosahedral_grid(ds):
     if getattr(ds, "grid_label", "") not in {"g243", "g245"}:
         return False
     if getattr(ds, "horizontal_label", "") != "hxy":
-        raise ValueError("Icosahedral horizontal renames require an hxy product")
+        # Derived products may retain the parent grid_label. They are not
+        # cell-indexed polygon grids: ordinary axis/bounds fixes still apply.
+        return False
     data = _main_variable(ds, getattr(ds, "variable_id", ""))
     if "cell" not in data.dimensions:
         return False  # Some g245 products are stored on a rectilinear lat/lon grid.
@@ -106,6 +108,11 @@ def rename_horizontal_coordinate(ds, role: str) -> bool:
     if role not in specs["coordinates"]:
         raise ValueError("Unreviewed horizontal coordinate role")
     spec = specs["coordinates"][role]
+    # Keep strict protection for stale/manual plans; the shared detector above
+    # must also be usable by non-polygon bounds and dimension recipes.
+    if (getattr(ds, "grid_label", "") in {"g243", "g245"}
+            and getattr(ds, "horizontal_label", "") != "hxy"):
+        raise ValueError("Icosahedral horizontal renames require an hxy product")
     ico = icosahedral_grid(ds)
     cell_or_regular = getattr(ds, "grid_label", "") in {"g243", "g245"}
     source = ("lat" if role == "latitude" else "lon") if cell_or_regular else spec["source"]

@@ -77,6 +77,27 @@
     value: '{value}'
   note: Add the exact user-approved missing comment. Keep an existing comment and preserve description if present.
 
+- id: C002c
+  check: \[CMIP7\] \[ATTR004\] Variable '(?P<var>[^']+)' attribute 'comment' registry expected-term check$
+  message: "No variable '[^']+' attribute 'comment' is defined, so none of the registered values (?P<values>\\[.*\\]) is included\\.$"
+  action: fix
+  fix: fix_registry_comment
+  params:
+    var: '{var}'
+    expected_values: '{values}'
+  note: User-approved addition of the exact CV text when comment is absent/empty, including areacellr/rivi/rivo. Reuse the existing registry-comment method; preserve description, scientific arrays and any existing nonempty comment. Require one explicit value; refuse ambiguous lists or cluster placeholders. No model/experiment restriction.
+
+- id: C083c
+  check: \[CMIP7\] \[ATTR004\] Variable '(?P<var>[^']+)' attribute 'cell_measures' registry expected-term check$
+  message: "Variable '[^']+' attribute 'cell_measures' is defined as '(?P<expected>[^']*)', but the selected CV entry does not define a value for 'cell_measures'\\.$"
+  action: fix
+  fix: drop_var_attr
+  params:
+    var: '{var}'
+    attr: cell_measures
+    expected: '{expected}'
+  note: User-approved removal when the selected CV entry prescribes no cell_measures. Delete only the reported variable attribute while it still equals the reported value. Preserve area variables, coordinates and all scientific values; a stale plan never removes a changed value.
+
 - id: C002
   check: '\[CMIP7\] \[ATTR004\] Variable ''(?P<var>[^'']+)'' attribute ''comment'' registry expected-term check'
   message: 'No variable ''[^'']+'' attribute ''comment'' is defined'
