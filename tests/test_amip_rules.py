@@ -90,3 +90,49 @@ def test_apply_transposes_a_site_series(tmp_path):
     with netCDF4.Dataset(path) as ds:
         assert ds["cl"].dimensions == ("time", "site", "lev")
         assert np.array_equal(ds["cl"][:], np.arange(24).reshape(3, 2, 4).transpose(0, 2, 1))
+
+
+@pytest.mark.parametrize("finding,rule", [
+    (("[CF-Conventions] §4.3 Vertical Coordinate",
+      "§4.3.2: lev's formula_terms is a required attribute and must be a non-empty string"), "C104t"),
+    (("[CF-Conventions] §3.1 Units", 'Units "Pa" for variable lev must be convertible to canonical units "1"'), "C104t"),
+    (("[CMIP7] [COORD012] Parametric vertical coordinate",
+      ("Coordinate 'alevel' could not be verified. Expected is a generic vertical coordinate with out_name 'lev'. "
+       "standard_name='atmosphere_hybrid_sigma_pressure_coordinate' matches multiple model_level_coordinate records, "
+       "but the file variable has no formula with which to select one.")), "C104t"),
+    (("[CMIP7] [COORD001] Coordinate identity and structure",
+      ("Coordinate 'alevel' could not be verified. Expected is a generic vertical coordinate with out_name 'lev'. "
+       "Variable 'lev' has no standard_name, which is required to select a model_level_coordinate.")), "C104s"),
+])
+def test_edt_evu_site_series_are_centered(tmp_path, rules, finding, rule):
+    dataset = f"CMIP7.ATM.edt.tpt-al-hs-u.subhr.glb.g111.{AMIP}"
+    assert outcome(tmp_path, rules, finding, dataset) == (Outcome.FIX, rule)
+    assert next(r for r in rules.rules if r.id == rule).fix == "center_hybrid_interfaces"
+
+
+def test_edt_evu_are_left_out_of_the_site_transposition(tmp_path, rules):
+    finding = ("[CMIP7] [COORD002] Data-variable coordinate order",
+               ("'edt' dimensions in netCDF/C order are ['time', 'lev', 'site']; coordinate IDs ['alevel', 'site', "
+                "'time1'] require ['time', 'site', 'lev'] as their required order."))
+    assert outcome(tmp_path, rules, finding, f"CMIP7.ATM.edt.tpt-al-hs-u.subhr.glb.g111.{AMIP}")[1] != "C126"
+
+
+@pytest.mark.parametrize("finding,dataset,rule", [
+    (("[CMIP7] [COORD012] Parametric vertical coordinate",
+      ("Formula term 'ps' has dimensions ['time', 'site']; its coordinate definition describes ['longitude', "
+       "'latitude', 'time']; the required netCDF/C dimensions are ['time'].")),
+     f"CMIP7.ATM.cl.tpt-al-hs-u.subhr.glb.g111.{AMIP}", "W004"),
+    (("[Continuity] Time continuity",
+      "Gap in time axis (between files) - previous 2004-01-01 00:00:00 - current 2004-01-01 00:30:00 - delta-t 30.0 minutes"),
+     f"CMIP7.ATM.cl.tpt-al-hs-u.subhr.glb.g111.{AMIP}", "W005"),
+])
+def test_the_site_false_positives_are_waived_in_amip(tmp_path, rules, finding, dataset, rule):
+    assert outcome(tmp_path, rules, finding, dataset) == (Outcome.WAIVED, rule)
+
+
+def test_a_real_gap_between_subhr_files_is_not_waived(tmp_path, rules):
+    finding = ("[Continuity] Time continuity",
+               "Gap in time axis (between files) - previous 2004-01-01 00:00:00 - current 2004-01-01 01:00:00 - delta-t 60.0 minutes")
+    out, rule = outcome(tmp_path, rules, finding, f"CMIP7.ATM.cl.tpt-al-hs-u.subhr.glb.g111.{AMIP}")
+    assert out is not Outcome.WAIVED and rule == "S031"
+

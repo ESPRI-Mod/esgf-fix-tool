@@ -4,6 +4,27 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Added
+
+- W004: on the subhourly site series of amip (`tpt-*-hs-*`, `subhr`), `ps (time, site)` in the hybrid formula is
+  waived: one surface pressure per site is right, the checker's coordinate definition only describes a
+  longitude/latitude grid (COORD012, 88 findings at QA 5). Decided on 2026-12-01.
+- W005: a 30-minute "gap" between two subhr files of amip (2004-01-01 00:00 -> 00:30) is waived: it is the next step
+  of a series written every 30 minutes. A real gap (more than one step) stays S031. Decided on 2026-12-01.
+  Severity-3 waivers: two reviewers.
+
+### Changed
+
+- C104s and the new C104t: the edt/evu subhourly site series of amip (`tpt-al-hs-u`) get the LMDZ interface-to-centre
+  mean of C104 (80 interfaces to 79 centres, the supplied reference coefficients), instead of the label-only fix of
+  0.19.0, which left the interface pressures on `lev` (QA 5: `lev` in Pa not convertible to "1", no
+  `formula_terms`, `alevel` not identifiable). `center_hybrid_interfaces` now averages along the interface axis
+  wherever it is, and writes a site series in the CMIP7 order `(time, site, lev)` whichever order its interfaces
+  come in; C126 (the site transposition) leaves edt/evu to it, so both never meet on one file. Decided on
+  2026-12-01.
+
 ## [0.21.0] - 2026-12-01
 
 ### Changed

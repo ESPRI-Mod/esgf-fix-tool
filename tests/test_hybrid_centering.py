@@ -287,3 +287,42 @@ def test_other_coefficients_are_still_refused(tmp_path):
     with pytest.raises(ValueError, match="does not match the supplied 80-point reference .nor the 79 centres."):
         apply_plan(plan(path), tmp_path / "log")
 
+
+def site_interface_file(path, name="edt", order=("time", "site", "lev")):
+    """amip subhr site series: 80 interfaces on (time, site, lev) (after C126) or (time, lev, site) (as written)."""
+    reference = _coefficient_reference()[80]
+    shape = {"time": 3, "site": 5, "lev": 80}
+    values = np.arange(3 * 5 * 80, dtype="f4").reshape(3, 5, 80) / 8            # (time, site, lev)
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.setncatts(dict(source_id="IPSL-CM6-ESMCO2", realm="atmos", variable_id=name,
+                          branded_variable=name + "_tpt-al-hs-u", vertical_label="al"))
+        for dim in ("time", "site", "lev", "bnds"):
+            ds.createDimension(dim, None if dim == "time" else (2 if dim == "bnds" else shape[dim]))
+        ds.createVariable("lev", "f8", ("lev",))[:] = reference["ap"] / 101325 + reference["b"]
+        for term in ("ap", "b"):
+            ds.createVariable(term, "f8", ("lev",))[:] = reference[term]
+        ds["ap"].units = "Pa"
+        ds.createVariable("time", "f8", ("time",))[:] = [1 / 48, 2 / 48, 3 / 48]
+        ds.createVariable("ps", "f4", ("time", "site"))[:] = 100000
+        ds["ps"].units = "Pa"
+        v = ds.createVariable(name, "f4", order, fill_value=1e20)
+        v.setncatts(dict(units="m2 s-1", long_name="Original scientific title"))
+        v[:] = values if order == ("time", "site", "lev") else values.transpose(0, 2, 1)
+    return values
+
+
+@pytest.mark.parametrize("name", ["edt", "evu"])
+@pytest.mark.parametrize("order", [("time", "site", "lev"), ("time", "lev", "site")])
+def test_site_series_are_centered_and_written_in_the_cmip7_order(tmp_path, name, order):
+    """amip subhr: the interfaces averaged into the 79 centres, the field written (time, site, lev)."""
+    path = tmp_path / f"{name}.nc"
+    values = site_interface_file(path, name, order)
+    assert apply_plan(plan(path), tmp_path / "log")["changed"] == 1
+    ref = _coefficient_reference()[79]
+    with netCDF4.Dataset(path) as ds:
+        assert ds[name].dimensions == ("time", "site", "lev") and ds[name].shape == (3, 5, 79)
+        assert np.array_equal(ds["ap"][:], ref["ap"]) and np.array_equal(ds["b"][:], ref["b"])
+        expected = (values[:, :, :-1].astype("f8") * 0.5 + values[:, :, 1:] * 0.5).astype("f4")
+        assert np.array_equal(ds[name][:], expected)
+    assert apply_plan(plan(path), tmp_path / "again")["changed"] == 0        # a replay does not average again
+

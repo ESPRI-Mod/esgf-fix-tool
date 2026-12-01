@@ -7,16 +7,22 @@ from ..data_integrity import _slices
 from ..progress import io_progress
 from . import fix, hybrid, layouts
 
+# The reviewed products and layouts: monthly grids, and the subhourly site series (amip, decided 2026-12-01).
+# Site series are written in the CMIP7 order (time, site, lev), whichever order their interfaces come in.
+BRANDINGS = ("_tavg-al-hxy-u", "_tpt-al-hs-u")
+LAYOUTS = (("time", "lev", "lat", "lon"), ("time", "lev", "cell"), ("time", "lev", "site"), ("time", "site", "lev"))
+SITE_ORDER = ("time", "site", "lev")
+
 
 def _scope(ds):
     name = getattr(ds, "variable_id", "")
     if (
         getattr(ds, "realm", "") != "atmos"
         or name not in ("edt", "evu")
-        or getattr(ds, "branded_variable", "") != name + "_tavg-al-hxy-u"
+        or getattr(ds, "branded_variable", "") not in tuple(name + b for b in BRANDINGS)
         or hybrid._label(ds) != "al"
         or name not in ds.variables
-        or ds[name].dimensions not in (("time", "lev", "lat", "lon"), ("time", "lev", "cell"))
+        or ds[name].dimensions not in LAYOUTS
         or ds[name].dtype.kind != "f"
         or any(
             a in ds[name].ncattrs()
@@ -31,7 +37,7 @@ def _verify_centers(source, output):
     """Verify the complete reference coordinate; Batch verifies every science tile."""
     with netCDF4.Dataset(output) as ds:
         name = _scope(ds)
-        if ds[name].shape[1] not in hybrid.CENTER_INTERFACE_PAIRS:
+        if ds[name].shape[ds[name].dimensions.index("lev")] not in hybrid.CENTER_INTERFACE_PAIRS:
             raise ValueError("The centered edt/evu field must have 79 or 95 levels")
         values, pairs = hybrid._normalization_values(ds)
         if (
@@ -59,7 +65,7 @@ def center_hybrid_interfaces(ds):
     no extrapolated level or pressure-dependent interpolation is introduced.
     """
     name = _scope(ds)
-    count = ds[name].shape[1]
+    count = ds[name].shape[ds[name].dimensions.index("lev")]
     if count in hybrid.CENTER_INTERFACE_PAIRS:
         # A replay must not average again. Reuse the existing idempotent recipe
         # to validate/complete only the small coordinate arrays and metadata.
@@ -134,9 +140,10 @@ def center_hybrid_interfaces(ds):
     ds.renameDimension("lev", retired)
     ds.createDimension("lev", center_count)
     original = ds[name]
-    centered = ds.replaceVariable(
-        name, original.dtype, tuple("lev" if d == retired else d for d in original.dimensions)
-    )
+    dims = tuple("lev" if d == retired else d for d in original.dimensions)
+    if set(dims) == set(SITE_ORDER):  # a site series: written (time, site, lev), as CMIP7 asks
+        dims = SITE_ORDER
+    centered = ds.replaceVariable(name, original.dtype, dims)
     layouts._copy_attrs(original._header, centered._header, skip=["_FillValue"])
     object.__setattr__(centered, "_source", original._source)
     for n in ("lev", "ap", "b", "lev_bnds", "ap_bnds", "b_bnds"):
@@ -178,35 +185,53 @@ def configure(batch, preview):
     if (
         spec.data is not None
         or spec.origin is None
-        or spec.dimensions not in (("time", "lev", "lat", "lon"), ("time", "lev", "cell"))
-        or spec.source_dimensions != spec.dimensions
+        or spec.dimensions not in LAYOUTS
+        or len(spec.source_dimensions) != len(spec.dimensions)
+        or not (set(spec.dimensions) - {"lev"}) <= set(spec.source_dimensions)
         or spec.order != tuple(range(len(spec.dimensions)))
     ):
         raise ValueError("Conflicting edt/evu centering transformation")
-    # Retain compression and chunk layout; clip only chunks exceeding the new
+    # Retain compression and chunk layout (in the output order); clip only chunks exceeding the new
     # fixed-size center dimension, for either approved reference family.
     if isinstance(spec.chunks, list):
-        spec.chunks = list(spec.chunks)
-        spec.chunks[1] = min(spec.chunks[1], len(preview.dimensions["lev"]))
+        axes = _axes(spec.source_dimensions, spec.dimensions)
+        spec.chunks = [spec.chunks[a] for a in axes]
+        level = spec.dimensions.index("lev")
+        spec.chunks[level] = min(spec.chunks[level], len(preview.dimensions["lev"]))
     batch.hybrid_center_fields.add(name)
 
 
+def _axes(source_dimensions, dimensions):
+    """For each output dimension, its axis in the source variable (the interface axis may have another name)."""
+    other = [d for d in source_dimensions if d not in dimensions]
+    return [source_dimensions.index(d if d in source_dimensions else other[0]) for d in dimensions]
+
+
 def averages(source, spec):
-    """Yield masked adjacent means, rounded once to the original storage type."""
+    """Yield masked adjacent means in the output order (the interface axis anywhere in the source), rounded once
+    to the original storage type."""
     source.set_auto_maskandscale(True)
-    shape = (source.shape[0], source.shape[1] - 1, *source.shape[2:])
+    axes = _axes(source.dimensions, spec.dimensions)
+    level = spec.dimensions.index("lev")
+    shape = [source.shape[a] for a in axes]
+    shape[level] -= 1
+    shape = tuple(shape)
+    lower = tuple(slice(None, -1) if i == level else slice(None) for i in range(len(shape)))
+    upper = tuple(slice(1, None) if i == level else slice(None) for i in range(len(shape)))
     done, total = 0, int(np.prod(shape))
     for tile in _slices(shape, 8, budget=2 * 1024 * 1024):
-        input_tile = (tile[0], slice(tile[1].start, tile[1].stop + 1), *tile[2:])
-        a = np.ma.asarray(source[input_tile], dtype="f8")
+        input_tile = [None] * source.ndim
+        for i, a in enumerate(axes):
+            input_tile[a] = slice(tile[i].start, tile[i].stop + 1) if i == level else tile[i]
+        a = np.ma.transpose(np.ma.asarray(source[tuple(input_tile)], dtype="f8"), axes)
         valid = ~np.ma.getmaskarray(a)
         if not np.isfinite(a.data[valid]).all():
             raise ValueError(f"Non-finite unmasked interface value in {spec.name}")
         # Both interfaces must be valid. Never substitute a single valid neighbor
         # or average a fill sentinel as though it were a physical measurement.
-        pair_valid = valid[:, :-1] & valid[:, 1:]
+        pair_valid = valid[lower] & valid[upper]
         data = np.where(valid, a.data, 0.0)
-        means = data[:, :-1] * 0.5 + data[:, 1:] * 0.5
+        means = data[lower] * 0.5 + data[upper] * 0.5
         missing = spec.fill
         if missing is False:
             default = netCDF4.default_fillvals[np.dtype(spec.dtype).str[1:]]

@@ -56,13 +56,22 @@
   message: "Coordinate 'alevel' could not be verified\\. Expected is a generic vertical coordinate with out_name 'lev'\\. Variable 'lev' has no standard_name, which is required to select a model_level_coordinate\\.$"
   dataset: '(?:CMIP7\.ATM\.(?:edt|evu)\.tpt-al-hs-u\.subhr\.|CMIP7\.(?:[^.]+\.){6}subhr\.(?:edt|evu)\.tpt-al-hs-u\.)'
   action: fix
-  fix: set_var_attr_if_matches
-  params:
-    var: lev
-    attr: standard_name
-    expected: ''
-    value: atmosphere_hybrid_sigma_pressure_coordinate
-  note: User-confirmed missing standard_name on edt/evu site outputs. Add only the absent/empty attribute through the existing guarded attribute recipe; do not invoke monthly interface-to-center averaging on site products. No level, coefficient or scientific-value change is authorized by this rule. Flat and final DRS layouts are supported.
+  fix: center_hybrid_interfaces
+  params: {}
+  note: edt/evu subhourly site series (amip), decided on 2026-12-01. The same LMDZ interface-to-centre mean as C104
+    (80 interfaces to 79 centres, the supplied reference coefficients), the field written in the CMIP7 order (time,
+    site, lev) whichever order its interfaces come in (C126 does not touch edt/evu). Replaces the label-only fix of
+    0.19.0, which left the interface pressures on lev.
+
+- id: C104t
+  check: '\[(?:CF-Conventions\] (?:§4\.3 Vertical Coordinate|§3\.1 Units)|CMIP7\] \[COORD012\] Parametric vertical coordinate)$'
+  message: '(?:§4\.3\.2. lev''s formula_terms is a required attribute and must be a non-empty string|Units "Pa" for variable lev must be convertible to canonical units "1"|Coordinate ''alevel'' could not be verified\. .*standard_name=''atmosphere_hybrid_sigma_pressure_coordinate'' matches multiple model_level_coordinate records, but the file variable has no formula.*)$'
+  dataset: '(?:CMIP7\.ATM\.(?:edt|evu)\.tpt-al-hs-u\.subhr\.|CMIP7\.(?:[^.]+\.){6}subhr\.(?:edt|evu)\.tpt-al-hs-u\.)'
+  action: fix
+  fix: center_hybrid_interfaces
+  params: {}
+  note: Same edt/evu site centering as C104s, from the findings left by the label-only fix of 0.19.0 (amip QA 5,
+    lev still the interface pressures in Pa, labelled hybrid without formula_terms).
 
 - id: C104
   check: \[CMIP7\] \[COORD(?:001|012)\] (?:Coordinate identity and structure|Parametric vertical coordinate)$

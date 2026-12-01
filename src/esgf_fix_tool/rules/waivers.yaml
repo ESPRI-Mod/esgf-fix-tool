@@ -42,3 +42,25 @@
     diurnal climatologies rebuilt by C128, a representative date per month and hour, one climatology per file)
   note: Two climatologies of different periods (e.g. 1850-1949 and 1950-2021) are not a time series; the "gap"
     between them (1900 -> 1986) is not missing data. Gaps in ordinary series stay S031.
+
+- id: W004
+  check: \[CMIP7\] \[COORD012\] Parametric vertical coordinate
+  message: "Formula term 'ps' has dimensions \\['time', 'site'\\]; its coordinate definition describes \\['longitude', 'latitude', 'time'\\]"
+  dataset: CMIP7\.[^.]+\.[^.]+\.tpt-[^.]+-hs-[^.]+\.subhr\.[^.]+\.[^.]+\.[^.]+\.amip\.
+  action: waive
+  scope: subhourly site series (tpt-*-hs-*, subhr) of amip
+  decided: 2026-12-01 (CM6-ESMCO2-FT-amip-r1, QA 5; a false positive of the checker)
+  note: On a site series, the surface pressure of the hybrid formula is one value per site, ps(time, site); the
+    checker's coordinate definition only describes a longitude/latitude grid.
+
+- id: W005
+  check: \[Continuity\] Time continuity
+  message: Gap in time (?:axis|bounds) \(between files\) - previous .* - delta-t 30\.0 minutes$
+  dataset: CMIP7\.[^.]+\.[^.]+\.[^.]+\.subhr\.[^.]+\.[^.]+\.[^.]+\.amip\.
+  action: waive
+  scope: subhourly series (subhr) of amip, a 30-minute step only
+  decided: 2026-12-01 (CM6-ESMCO2-FT-amip-r1, QA 5; a false positive of the checker)
+  note: The subhr files are written every 30 minutes (interval_write 1800 s); 30 minutes between the last step of a
+    file and the first of the next (2004-01-01 00:00 -> 00:30) is the next step, not a gap. A real gap (more than one
+    step) stays S031.
+
