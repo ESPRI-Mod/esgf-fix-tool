@@ -112,4 +112,4 @@ def run(
         print(f"Filtres : {sum(len(s) for s in excluded.values())} fixes non sélectionnés "
               f"sur {len(excluded)} fichiers")
     if p.deduplicate_root:
-        print(f"Automatic ATM/SRF deduplication + unused CHM product cleanup during apply → {p.deduplicate_root}")
+        print(f"Automatic ATM/SRF deduplication + co2mass g245 cleanup + unused CHM product cleanup during apply → {p.deduplicate_root}")

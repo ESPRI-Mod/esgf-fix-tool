@@ -378,4 +378,10 @@ def deduplicate(root, fixlog, *, dry_run=False, only_under=None, emit=print, blo
             counts['obsolete_' + status] += 1
             emit(f"{status}: {discard.name} [retired product]" +
                  (f" — {entry['error']}" if 'error' in entry else ''))
+        # The approved cross-grid scalar duplicate has its own equality policy;
+        # it must not inherit the ATM/SRF component preference or basin rules.
+        from .co2mass_duplicates import cleanup
+
+        counts.update(cleanup(root, log, dry_run=dry_run, only_under=only_under,
+                              blocked=blocked, emit=emit))
     return counts

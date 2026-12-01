@@ -27,10 +27,10 @@
 
 - id: C105
   check: \[CMIP7\] \[COORD007\] Requested coordinate values$
-  message: '''sector'' is missing requested label\(s\) \[''fram_strait''.*'
+  message: '''sector'' is missing requested label\(s\) \[''(?:fram_strait|canadian_archipelago)''.*'
   action: fix
   note: Use the four labels and their explicit line-index order supplied by the user. Remove redundant corrupted label arrays
-    and use strlen=21.
+    and use strlen=21. Correct the legacy canadian_archipelego typo to canadian_archipelago at the same line index.
   fix: fix_ice_passage_sector
   params: {}
 

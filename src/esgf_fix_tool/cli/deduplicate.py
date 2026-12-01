@@ -17,7 +17,7 @@ def run(
     only_under: Annotated[Path | None, typer.Option(
         help="required to delete: the directory deletions are allowed in (the simulation directory or a parent)")] = None,
 ):
-    """Keep preferred ATM/SRF copies; remove unused CHM ch4/n2o_tclm-u-hm-air products."""
+    """Keep preferred ATM/SRF copies and g243 co2mass; remove approved unused CHM products."""
     if not dry_run and only_under is None:
         raise typer.BadParameter(
             "deleting simulation files requires --only-under DIR (or use --dry-run to preview)",
@@ -28,5 +28,5 @@ def run(
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
     print(result, flush=True)
-    if result["failed"] or result.get('obsolete_failed', 0):
+    if result["failed"] or result.get('obsolete_failed', 0) or result.get('co2mass_failed', 0):
         raise typer.Exit(1)

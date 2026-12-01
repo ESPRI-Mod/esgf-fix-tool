@@ -39,7 +39,7 @@ def _geometry(ds):
     # Preserve the supplied edges. Only reverse rows and, when necessary, the
     # two endpoint columns; do not invent or recalculate geographic bounds.
     bound_name = getattr(coordinate, "bounds", "")
-    if bound_name not in ("lat_bnds", "bounds_lat") or bound_name not in ds.variables:
+    if bound_name not in ("lat_bnds", "bounds_lat", "lat_bounds") or bound_name not in ds.variables:
         raise ValueError("Expected existing latitude bounds")
     bounds = ds[bound_name]
     raw = np.ma.asarray(bounds[:])
@@ -61,14 +61,17 @@ def _geometry(ds):
 
 def _verify(source, output):
     with netCDF4.Dataset(source) as src, netCDF4.Dataset(output) as dst:
-        name, bound, reverse, _raw, ordered = _geometry(src)
+        name, _bound, reverse, _raw, ordered = _geometry(src)
         output_name, output_bound, still_reversed, _, _ = _geometry(dst)
-        if still_reversed or name != output_name or bound != output_bound:
+        if still_reversed:
             raise ValueError("Latitude ordering did not survive the grouped rewrite")
         expected_lat = src[name][:][::-1] if reverse else src[name][:]
         expected_bounds = ordered[::-1] if reverse else ordered
-        if not np.array_equal(dst[name][:], expected_lat) or not np.array_equal(
-            dst[bound][:], expected_bounds
+        # Other selected fixes may rename the bounds or promote float32 to
+        # float64. Resolve the role separately in each file, then compare the
+        # expected values exactly; identifier equality is not a data invariant.
+        if not np.array_equal(dst[output_name][:], expected_lat) or not np.array_equal(
+            dst[output_bound][:], expected_bounds
         ):
             raise ValueError("Unexpected geographic coordinate/bounds changes")
         # Batch.verify also checks every reordered science tile against its
@@ -78,7 +81,7 @@ def _verify(source, output):
 @fix(
     "reverse_reviewed_latitude",
     verify_data=True,
-    data_targets=lambda p: {"lat_bnds", "bounds_lat"},
+    data_targets=lambda p: {"lat_bnds", "bounds_lat", "lat_bounds"},
     verify_final=_verify,
 )
 def reverse_reviewed_latitude(ds):

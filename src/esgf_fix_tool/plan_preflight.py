@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from .apply import apply_file
+from .co2mass_duplicates import preferred_copy
 from .deduplicate import unused_product, validate_unused
 from .plan import order_steps
 
@@ -22,6 +23,13 @@ def verify_plan(plan, files=None, *, break_hardlinks=False):
         steps = order_steps(selected)
         try:
             root = Path(plan.deduplicate_root).resolve() if plan.deduplicate_root else None
+            if root is not None:
+                keep = preferred_copy(root, Path(path))
+                if keep is not None:
+                    records[path] = dict(status='cleanup-only', operation='co2mass-grid-deduplication',
+                                         keep=str(keep))
+                    counts['cleanup_files'] += 1
+                    continue
             if root is not None and unused_product(root, Path(path)):
                 if Path(path).exists() or Path(path).is_symlink():
                     validate_unused(root, Path(path))

@@ -318,8 +318,22 @@ def apply_plan(
     deduplicate_root = None if shard is not None else apply_root(plan, only_under)
     removed_duplicates = {}
     removed_unused = []
+    removed_co2mass = {}
     if deduplicate_root is not None:
+        from .co2mass_duplicates import preferred_copy
+
         for path in list(active_files):
+            # Exclude an approved duplicate BEFORE resolving competing g010
+            # targets. Revalidate it for deletion only after the keeper closes.
+            try:
+                co2mass_keep = preferred_copy(deduplicate_root, Path(path))
+            except (OSError, ValueError):
+                co2mass_keep = None  # An unverified pair follows normal guards.
+            if co2mass_keep is not None:
+                if not Path(path).exists():
+                    removed_co2mass[path] = str(co2mass_keep)
+                del active_files[path]
+                continue
             if unused_product(deduplicate_root, Path(path)):
                 candidate = Path(path)
                 if not candidate.exists() and not candidate.is_symlink():
@@ -557,10 +571,23 @@ def apply_plan(
                     f"{result.get('obsolete_would_delete', 0)} à supprimer (simulation), "
                     f"{len(removed_unused)} déjà supprimés, {result.get('obsolete_failed', 0)} échecs"
                 )
+            if any(key.startswith('co2mass_') for key in result) or removed_co2mass:
+                with dedup_log.open('a', encoding='utf-8') as log:
+                    for discard, keep in removed_co2mass.items():
+                        log.write(json.dumps(dict(time=datetime.now(UTC).isoformat(),
+                            operation='co2mass-grid-deduplication', status='already_removed',
+                            discard=discard, keep=[keep], dry_run=dry_run)) + '\n')
+                summary += (
+                    f" | Doublons co2mass g245 : {result.get('co2mass_deleted', 0)} supprimés, "
+                    f"{result.get('co2mass_would_delete', 0)} à supprimer (simulation), "
+                    f"{len(removed_co2mass)} déjà supprimés, {result.get('co2mass_failed', 0)} échecs"
+                )
             notify('deduplication', 'summary', message=summary)
-        stats.update({key if key.startswith('obsolete_') else f"duplicates_{key}": value
+        stats.update({key if key.startswith(('obsolete_', 'co2mass_')) else f"duplicates_{key}": value
                       for key, value in result.items()})
         if removed_unused:
             stats['obsolete_already_removed'] = len(removed_unused)
         stats["duplicates_already_removed"] = len(removed_duplicates)
+        if removed_co2mass:
+            stats["co2mass_already_removed"] = len(removed_co2mass)
     return stats
