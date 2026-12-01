@@ -64,3 +64,14 @@
     file and the first of the next (2004-01-01 00:00 -> 00:30) is the next step, not a gap. A real gap (more than one
     step) stays S031.
 
+- id: W006
+  check: \[CMIP7\] \[COORD008\] Coordinate bounds$
+  message: Adjacent cells in 'lon_bnds' have overlapping bounds\.$
+  dataset: '(?:CMIP7\.(?:[^.]+\.){5}|CMIP7\.(?:[^.]+\.){9})g245(?:\.|$)'
+  action: waive
+  scope: regular g245 grids (CM7, 270 longitudes of 4/3 degree), flat and DRS layouts
+  decided: 2026-12-01 (CM7-FT-1pctCO2.01, QA 7, 1295 files; a false positive of the checker)
+  note: The bounds are exact (double, shared edges bitwise equal, 0 to 360, the regular grid C059 writes). The
+    checker (cc-plugin-wcrp 2.4.0b3, _unwrap_longitude_pairs) first moves each pair around its centre, c + ((b - c +
+    180) % 360 - 180); with a 4/3 degree step some shared edges come out one ulp apart and its strict overlap test
+    sees 63 of 270. C059 no longer selects g245 for this message, there is nothing to correct.

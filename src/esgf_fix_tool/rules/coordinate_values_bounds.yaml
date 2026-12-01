@@ -138,7 +138,7 @@
   action: fix
   fix: normalize_regular_longitude
   params: {}
-  dataset: '(?:CMIP7\.(?:ATM|SRF)\.(?:[^.]+\.){4}|CMIP7\.(?:[^.]+\.){9})(?:g111|g245)(?:\.|$)'
+  dataset: '(?:CMIP7\.(?:ATM|SRF)\.(?:[^.]+\.){4}|CMIP7\.(?:[^.]+\.){9})g111(?:\.|$)'   # g245: W006
   note: Reviewed regular g111/g245 grids only, independently of model/experiment and nlon. Require lon(lon) and existing nlon-by-2 bounds. Rebuild one shared interface vector over 0..360 for CM7 midpoint-centered grids; permit only rounding differences <=1e-8 degree and preserve g245 centers. Retain the established CM6 g111 zero-centered/half-cell-offset geometry and its 1e-10 guard. Never apply to cell/vertex polygon grids or g243. Direct small-coordinate edit, no scientific rotation/copy.
 
 - id: C060

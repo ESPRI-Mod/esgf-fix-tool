@@ -1,4 +1,4 @@
-"""C059 schedules g111/g245; runtime geometry excludes polygon grids."""
+"""C059 schedules g111; g245 is waived (W006, a checker false positive); runtime geometry excludes polygon grids."""
 
 from pathlib import Path
 
@@ -31,5 +31,7 @@ def test_only_reviewed_grids_schedule_regular_longitude_precision(grid, layout, 
     plan = FixPlan.from_classification(classification)
     normalizes = [s for steps in plan.files.values() for s in steps
                   if s.fix == "normalize_regular_longitude"]
-    assert bool(normalizes) == (grid in ("g111", "g245"))
-    assert bool(item.match and item.match.rule.id == "C059") == (grid in ("g111", "g245"))
+    assert bool(normalizes) == (grid == "g111")
+    assert bool(item.match and item.match.rule.id == "C059") == (grid == "g111")
+    # g245: exact bounds the checker's longitude unwrap shifts by one ulp (CM7-FT-1pctCO2.01, QA 7)
+    assert bool(item.match and item.match.rule.id == "W006") == (grid == "g245" and bounds == "lon_bnds")
