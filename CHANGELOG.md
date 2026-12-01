@@ -6,6 +6,14 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ## [Unreleased]
 
+### Added
+
+- W006: on the regular g245 grids, "Adjacent cells in 'lon_bnds' have overlapping bounds" is waived, and C059 no longer
+  selects g245 (g111 only). The bounds are exact (double, shared edges bitwise equal, 0 to 360); the checker
+  (cc-plugin-wcrp 2.4.0b3) unwraps each pair around its centre and, with a 4/3 degree step, shifts some shared edges
+  by one ulp (63 of 270): 1295 files of CM7-FT-1pctCO2.01 at QA 7, which C059 could not change. Decided on 2026-12-01.
+  Severity-3 waiver: two reviewers.
+
 ### Fixed
 
 - Automatically retire the approved g245 copy of co2mass_tavg-u-hm-u when the same-period g243
