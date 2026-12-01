@@ -2,7 +2,9 @@
 # Read-only preflight validates the exact XIOS signature and whole-year range.
 - id: C128
   check: '(?:\[CF-Conventions\] (?:§3\.1 Units|§4\.4 Time Coordinate|§5 Coordinate Systems|§7\.4 Climatological Statistics)|\[CMIP7\] \[(?:COORD002|COORD004|COORD008|TIME001)\].*|\[Compatibility\] xarray open_mfdataset.*)'
-  message: '.*(?:time|Time|climatolog|axis T).*'
+  # not the date convention of the rebuilt climatology (midpoints), which W002 waives: C128 has nothing left to do
+  # there, and claiming it would leave an empty plan and loop
+  message: '(?!\d+ time values do not match the midpoints of their climatology intervals).*(?:time|Time|climatolog|axis T).*'
   dataset: 'CMIP7\..*(?:\.tclmdc-u-hxy-u\.1hr\.|\.1hr\.[^.]+\.tclmdc-u-hxy-u\.)'
   action: fix
   fix: rebuild_diurnal_climatology

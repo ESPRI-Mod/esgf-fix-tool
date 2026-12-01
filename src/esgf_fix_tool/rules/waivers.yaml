@@ -16,25 +16,29 @@
 - id: W002
   check: \[CMIP7\] \[TIME001\] Check Time Squareness
   message: \d+ time values do not match the midpoints of their climatology intervals\.
-  dataset: CMIP7\.[^.]+\.[^.]+\.tclm-[^.]+\.mon\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2)\.
+  dataset: CMIP7\.[^.]+\.[^.]+\.(?:tclm-[^.]+\.mon|tclmdc-[^.]+\.1hr)\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2|amip)\.
   action: waive
-  scope: monthly climatologies (tclm) of historical, esm-hist and 1pctCO2
+  scope: monthly climatologies (tclm) of historical, esm-hist, 1pctCO2 and amip; diurnal ones (tclmdc 1hr) of amip
   decided: meeting of 2026-11-24 (pilot historical-CO2conc-01, IPSL-CM6-ESMCO2); widened on 2026-11-26 to
     esm-hist (CM6-ESMCO2-FT.p1.3.esm-hist.01, QA 3; the same pfull/phalf tclm files, the same findings)
     and on 2026-11-30 to 1pctCO2 (FT-1pctCO2-CO2conc-01, QA 5; the same pfull/phalf tclm files, the same
     findings)
+    and on 2026-12-01 to amip (CM6-ESMCO2-FT-amip-r1, QA 5; its pfull/phalf tclm files, and its five tclmdc 1hr
+    diurnal climatologies rebuilt by C128, a representative date per month and hour, one climatology per file)
   note: Date convention of the climatologies (a representative date of each month, not the midpoint of the whole
     climatology interval); the climatology bounds themselves are right.
 
 - id: W003
   check: \[Continuity\] Time continuity
   message: Gap in time axis \(between files\)
-  dataset: CMIP7\.[^.]+\.[^.]+\.tclm-[^.]+\.mon\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2)\.
+  dataset: CMIP7\.[^.]+\.[^.]+\.(?:tclm-[^.]+\.mon|tclmdc-[^.]+\.1hr)\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2|amip)\.
   action: waive
-  scope: monthly climatologies (tclm) of historical, esm-hist and 1pctCO2
+  scope: monthly climatologies (tclm) of historical, esm-hist, 1pctCO2 and amip; diurnal ones (tclmdc 1hr) of amip
   decided: meeting of 2026-11-24 (pilot historical-CO2conc-01, IPSL-CM6-ESMCO2); widened on 2026-11-26 to
     esm-hist (CM6-ESMCO2-FT.p1.3.esm-hist.01, QA 3; the same pfull/phalf tclm files, the same findings)
     and on 2026-11-30 to 1pctCO2 (FT-1pctCO2-CO2conc-01, QA 5; the same pfull/phalf tclm files, the same
     findings)
+    and on 2026-12-01 to amip (CM6-ESMCO2-FT-amip-r1, QA 5; its pfull/phalf tclm files, and its five tclmdc 1hr
+    diurnal climatologies rebuilt by C128, a representative date per month and hour, one climatology per file)
   note: Two climatologies of different periods (e.g. 1850-1949 and 1950-2021) are not a time series; the "gap"
     between them (1900 -> 1986) is not missing data. Gaps in ordinary series stay S031.

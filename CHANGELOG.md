@@ -4,6 +4,22 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Changed
+
+- W002 and W003 (climatologies: dates that are not the midpoint of the climatology interval, and the "gap" between
+  two climatologies of different periods) waive amip too, and the diurnal climatologies (`tclmdc` 1hr) as well as
+  the monthly ones (`tclm`): at QA 5 of CM6-ESMCO2-FT-amip-r1, the five `tclmdc` products rebuilt by C128 (a
+  representative date per month and hour, one climatology per file) and its pfull/phalf `tclm` files. Severity-3
+  waivers: two reviewers.
+
+### Fixed
+
+- C128 no longer claims the midpoint finding (TIME001 "… do not match the midpoints of their climatology
+  intervals") on its own rebuilt files: it had nothing left to do there, so the plan was empty and the QA → fix loop
+  went round (amip, iteration 5). The raw XIOS files are still matched.
+
 ## [0.20.0] - 2026-11-30
 
 ### Changed
