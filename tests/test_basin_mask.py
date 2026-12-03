@@ -16,7 +16,7 @@ from esgf_fix_tool.report import Finding, QAReport
 from esgf_fix_tool.ruleset import RuleSet
 
 
-def make(path, fmt='NETCDF4', dtype='f4', shape=(332, 362)):
+def make(path, fmt='NETCDF4', dtype='f4', shape=(332, 362), fill=None):
     data = (np.arange(np.prod(shape)).reshape(shape) % 11).astype(dtype)
     missing = np.zeros(data.shape, dtype=bool)
     missing[0,0] = missing[-1,-1] = True
@@ -24,7 +24,8 @@ def make(path, fmt='NETCDF4', dtype='f4', shape=(332, 362)):
         ds.setncatts(dict(source_id='IPSL-CM6-ESMCO2', variable_id='basin',
                          branded_variable='basin_ti-u-hxy-u', grid_label='g112'))
         ds.createDimension('y',shape[0]); ds.createDimension('x',shape[1])
-        fill = np.float32(1e20) if dtype == 'f4' else np.int32(-9999)
+        if fill is None:
+            fill = np.float32(1e20) if dtype == 'f4' else np.int32(-9999)
         v = ds.createVariable('basin',dtype,('y','x'), fill_value=fill, zlib=fmt.startswith('NETCDF4'))
         v.standard_name='region'; v.long_name='Region Selection Index'
         v.missing_value=fill; v.coordinates='latitude longitude'; v.history='remove'
@@ -78,7 +79,7 @@ def test_mask_conversion_preserves_codes_missing_points_and_other_arrays(tmp_pat
 
 @pytest.mark.parametrize('shape', [(332, 362), (331, 360)])
 def test_existing_int32_mask_only_needs_attributes_in_place(tmp_path,monkeypatch,shape):
-    p=tmp_path/'mask.nc';make(p,dtype='i4',shape=shape);inode=p.stat().st_ino
+    p=tmp_path/'mask.nc';make(p,dtype='i4',shape=shape,fill=np.int32(-999));inode=p.stat().st_ino
     def forbidden(*args):raise AssertionError('Integer mask was unnecessarily rewritten')
     monkeypatch.setattr(Batch,'write',forbidden)
     assert apply_plan(plan(p),tmp_path/'log')['changed']==1
@@ -173,7 +174,7 @@ def test_units_one_diagnostic_plans_and_applies_the_full_mask_recipe(tmp_path, m
     assert apply_plan(q, tmp_path/'dry', dry_run=True)['changed'] == 1
     assert p.read_bytes() == before and not writes
     assert apply_plan(q, tmp_path/'apply')['changed'] == 1
-    assert len(writes) == (1 if dtype == 'f4' else 0)
+    assert len(writes) == 1
     with netCDF4.Dataset(p) as ds:
         v = ds['basin']
         assert v.dtype == np.dtype('i4') and v.dimensions == ('y', 'x')
@@ -186,8 +187,7 @@ def test_units_one_diagnostic_plans_and_applies_the_full_mask_recipe(tmp_path, m
         np.testing.assert_array_equal(v[:][~mask], expected[~mask])
         assert np.asarray(v._FillValue).dtype == np.dtype('i4')
         assert np.asarray(v.missing_value).dtype == np.dtype('i4')
-        if dtype == 'f4':
-            assert v._FillValue == -2147483647 and v.missing_value == -2147483647
+        assert v._FillValue == -999 and v.missing_value == -999
         assert ds.history == 'Keep original global history.'
         assert v.comment == 'Keep the existing scientific comment.'
         assert v.filters() == compression and v.chunking() == chunks

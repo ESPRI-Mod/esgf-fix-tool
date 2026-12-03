@@ -153,7 +153,8 @@ BASIN_MASK_MEANINGS = (
     "global_land southern_ocean atlantic_ocean pacific_ocean arctic_ocean "
     "indian_ocean mediterranean_sea black_sea hudson_bay baltic_sea red_sea"
 )
-BASIN_MASK_FILL = np.int32(-2147483647)
+# CMIP7_ocean Header.int_missing_value, for the integer basin mask only.
+BASIN_MASK_FILL = np.int32(-999)
 
 
 def _basin_mask_values(ds):
@@ -222,6 +223,9 @@ def _verify_basin_mask(source, output):
         v, actual, actual_mask = _basin_mask_values(dst)
         if (
             v.dtype != np.dtype("i4")
+            or any(np.asarray(getattr(v, attr, None)).dtype != np.dtype("i4")
+                   or not np.array_equal(getattr(v, attr, None), BASIN_MASK_FILL)
+                   for attr in ("_FillValue", "missing_value"))
             or not np.array_equal(actual_mask, mask)
             or not np.array_equal(actual, expected)
             or getattr(v, "units", None) != "1"
@@ -246,10 +250,11 @@ def convert_basin_region_mask(ds):
     attrs = {a: v.getncattr(a) for a in v.ncattrs()}
     changed = False
 
-    # 1. A storage-type change requires a clean, single grouped rewrite. Prepare
-    # it in memory and let apply verify/replace the file atomically. No backup
-    # variable or obsolete float mask is left in the published NetCDF file.
-    if v.dtype != np.dtype("i4"):
+    # 1. netCDF cannot change _FillValue after a variable has been created.
+    # Recreate only this mask in the single grouped output when its storage type
+    # or fill encoding differs. Known missing points are recoded, not reclassified.
+    if (v.dtype != np.dtype("i4") or "_FillValue" not in attrs
+            or not np.array_equal(attrs["_FillValue"], BASIN_MASK_FILL)):
         if not hasattr(ds, "replaceVariable"):
             raise ValueError("Run this storage-type correction through fix_tool apply")
         old = v
@@ -267,15 +272,17 @@ def convert_basin_region_mask(ds):
                 "flag_values",
                 "flag_meanings",
                 "units",
-                "valid_min",
-                "valid_max",
-                "valid_range",
-                "actual_range",
-            ),
+            ) + (("valid_min", "valid_max", "valid_range", "actual_range")
+                 if old.dtype != np.dtype("i4") else ()),
         )
         v[:] = data
-        if "missing_value" in attrs:
-            v.setncattr("missing_value", BASIN_MASK_FILL)
+        changed = True
+    elif not np.array_equal(np.ma.asarray(v[:]).data, data):
+        # _FillValue can already be correct while missing_value declares a
+        # second legacy sentinel. Replace those missing samples in place before
+        # harmonizing the attribute, so their original mask remains intact.
+        v.set_auto_maskandscale(False)
+        v[:] = data
         changed = True
 
     # 2. Set typed flag values and the exact approved meaning for each integer.
@@ -286,6 +293,7 @@ def convert_basin_region_mask(ds):
         flag_values=np.arange(11, dtype="i4"),
         flag_meanings=BASIN_MASK_MEANINGS,
         units="1",
+        missing_value=BASIN_MASK_FILL,
     )
     if "units" in v.ncattrs() and v.units != "1":
         raise ValueError("Unexpected physical units on the basin region mask")

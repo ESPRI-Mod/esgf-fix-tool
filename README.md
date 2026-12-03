@@ -648,3 +648,20 @@ Outside this reference, an existing `description` can resolve the choice only if
 matches an accepted alternative. Otherwise preparation reports the unresolved alternatives.
 An existing nonempty `comment` is preserved, as are `description`, scientific arrays and encoding.
 Malformed, empty or parameterized lists are refused. No model or experiment constraint is added.
+
+
+### Missing values on the fixed 2-D basin mask
+
+For **`basin_ti-u-hxy-u` only**, C101 now writes integer `_FillValue=-999` and
+`missing_value=-999`, following `CMIP7_ocean.json`'s `Header.int_missing_value`
+and the integer type of that branded variable. It handles the corresponding
+ATTR004 constant checks in both flat and published DRS dataset identifiers.
+The 1-D `basin(basin)` indices in transport products keep their separate policy.
+
+The original declared missing-point mask is preserved: samples carrying old fill
+or missing-value sentinels are recoded to -999, while all valid region codes
+0 through 10, `flag_*` metadata and `units="1"` are retained. Because netCDF
+cannot replace `_FillValue` on an existing variable, a different fill encoding
+requires one grouped atomic rewrite. If `_FillValue` is already -999, only a
+remaining legacy `missing_value` encoding needs direct sample/attribute updates.
+Already-conforming files are not rewritten again.

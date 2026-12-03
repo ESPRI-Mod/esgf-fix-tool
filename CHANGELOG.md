@@ -8,6 +8,14 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ### Fixed
 
+- Use int32 -999 for both _FillValue and missing_value on basin_ti-u-hxy-u, matching
+  CMIP7_ocean's int_missing_value. Reuse C101 for the two constant-check diagnostics on flat
+  and published DRS fixed-field datasets. Recode only declared missing samples, preserving
+  the 0..10 region codes, original mask, flags, units=1, grid arrays and compression.
+  A changed _FillValue joins one atomic grouped rewrite; an already correct encoding is a no-op.
+- Verify the existing C105 canadian_archipelego to canadian_archipelago correction on the
+  three published DRS sea-ice passage products, with direct label updates and unchanged science.
+
 - Extend C123 to parent_experiment_id=esm_piControl-spinup as well as esm_piControl, preserving
   the suffix and matching both vocabulary and consistency diagnostics. Keep direct guarded updates.
 - Resolve C002c's multiple CV comments using the exact branded-variable description for the 94
