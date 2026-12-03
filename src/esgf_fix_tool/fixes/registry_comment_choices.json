@@ -1,0 +1,198 @@
+{
+  "source": {
+    "repository": "https://github.com/WCRP-CMIP/CMIP7_CVs",
+    "commit": "ff4062405549ce697e07ddced408e34a691885c8",
+    "field": "branded_variable/<id>.json:description",
+    "date": "2026-12-03",
+    "context_values_report": "qa_result_20261201-2140_640ca782dd10156dd114d2d35dde0321.cluster.json (literal, unparameterized CV alternatives only)"
+  },
+  "choices": {
+    "chl_tavg-ols-hxy-sea": "sum of chlorophyll from all phytoplankton group concentrations at the sea surface.  In most models this is equal to chldiat+chlmisc, that is the sum of \"Diatom Chlorophyll Mass Concentration\" plus \"Other Phytoplankton Chlorophyll Mass Concentration\"",
+    "cl_tavg-al-hxy-u": "Percentage cloud cover, including both large-scale and convective cloud.",
+    "cli_tavg-al-hxy-u": "Includes both large-scale and convective cloud.  This is calculated as the mass of cloud ice in the grid cell divided by the mass of air (including the water in all phases) in the grid cell. It includes precipitating hydrometeors ONLY if the precipitating hydrometeors affect the calculation of radiative transfer in model.",
+    "clivi_tavg-u-hxy-u": "calculate mass of ice water in the column divided by the area of the column (not just the area of the cloudy portion of the column). This includes precipitating frozen hydrometeors ONLY if the precipitating hydrometeors affect the calculation of radiative transfer in model.",
+    "clt_tavg-u-hxy-u": "Total cloud area fraction (reported as a percentage) for the whole atmospheric column, as seen from the surface or the top of the atmosphere. Includes both large-scale and convective cloud.",
+    "clw_tavg-al-hxy-u": "Includes both large-scale and convective cloud.  Calculate as the mass of cloud liquid water in the grid cell divided by the mass of air (including the water in all phases) in the grid cells. Precipitating hydrometeors are included ONLY if the precipitating hydrometeors affect the calculation of radiative transfer in model.",
+    "clwvi_tavg-u-hxy-u": "calculate mass of condensed (liquid + ice) water in the column divided by the area of the column (not just the area of the cloudy portion of the column). This includes precipitating hydrometeors ONLY if the precipitating hydrometeors affect the calculation of radiative transfer in model.",
+    "evspsblpot_tavg-u-hxy-lnd": "at surface; potential flux of water into the atmosphere due to conversion of both liquid and solid phases to vapor (from underlying surface and vegetation)",
+    "evspsblsoi_tavg-u-hxy-u": "Water evaporation flux from soil but for daily averages i.e., the evspsblsoi variable, which is only currently defined for monthly averages",
+    "evspsblveg_tavg-u-hxy-u": "The same as the current variable evspsblveg but defined on daily timescales.",
+    "flandice_tavg-u-hxy-sea": "Computed as the water flux into the ocean due to land ice (runoff water from surface and base of land ice or melt from base of ice shelf or vertical ice front) into the ocean divided by the area ocean portion of the grid cell.",
+    "friver_tavg-u-hxy-sea": "computed as the river flux of water into the ocean divided by the area of the ocean portion of the grid cell.",
+    "hfds_tavg-u-hxy-sea": "This is the net flux of heat entering the liquid water column through its upper surface (excluding any \"flux adjustment\") .",
+    "hfdsn_tavg-u-hxy-lnd": "the net downward heat flux from the atmosphere into the snow that lies on land divided by the land area in the grid cell; reported as missing for snow-free land regions or where the land fraction is 0.",
+    "hfls_tavg-u-hxy-is": "The surface called \"surface\" means the lower boundary of the atmosphere. \"Upward\" indicates a vector component which is positive when directed upward (negative downward). The surface latent heat flux is the exchange of heat between the surface and the air on account of evaporation (including sublimation). In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "hfls_tavg-u-hxy-u": "The surface called \"surface\" means the lower boundary of the atmosphere. \"Upward\" indicates a vector component which is positive when directed upward (negative downward). The surface latent heat flux is the exchange of heat between the surface and the air on account of evaporation (including sublimation). In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "hfss_tavg-u-hxy-is": "quantity averaged over ice_sheet (meaning grounded ice sheet and floating ice shelf) only, to avoid contamination from other surfaces (eg: permafrost)",
+    "hfss_tavg-u-hxy-u": "The surface sensible heat flux, also called turbulent heat flux, is the exchange of heat between the surface and the air by motion of air.",
+    "hur_tavg-al-hxy-u": "This is the relative humidity with respect to liquid water for T> 0 C, and with respect to ice for T<0 C.",
+    "hurs_tavg-h2m-hxy-u": "This is the relative humidity with respect to liquid water for T> 0 C, and with respect to ice for T<0 C.",
+    "hus_tpt-al-hxy-u": "Specific humidity is the mass fraction of water vapor in (moist) air.",
+    "huss_tpt-h2m-hxy-u": "This is sampled synoptically.",
+    "intpp_tavg-u-hxy-sea": "Vertically integrated total primary (organic carbon) production by phytoplankton.  This should equal the sum of intpdiat+intpphymisc, but those individual components may be unavailable in some models.",
+    "intuaw_tavg-u-hxy-u": "Vertically integrated eastward moisture transport (Mass weighted vertical integral of the product of eastward wind by total water mass per unit mass)",
+    "intvaw_tavg-u-hxy-u": "Vertically integrated Northward moisture transport (Mass_weighted_vertical integral of the product of northward wind by total water mass per unit mass)",
+    "jpdftaureicemodis_tavg-u-hxy-u": "MODIS Optical Thickness-Particle Size joint  distribution, ice",
+    "jpdftaureliqmodis_tavg-u-hxy-u": "MODIS Optical Thickness-Particle Size joint  distribution, liquid",
+    "mc_tavg-alh-hxy-u": "The net mass flux should represent the difference between the updraft and downdraft components.  This is calculated as the convective mass flux divided by the area of the whole grid cell (not just the area of the cloud).",
+    "mrro_tavg-u-hxy-lnd": "the total runoff (including \"drainage\" through the base of the soil model) leaving the land portion of the grid cell divided by the land area in the grid cell, averaged over the 3-hour interval.",
+    "mrros_tavg-u-hxy-lnd": "the total surface runoff leaving the land portion of the grid cell.",
+    "mrtws_tavg-u-hxy-lnd": "requested for C4MIP, OCMIP/OMIP, LUMIP, ScenarioMIP, DECK, DAMIP, GeoMIP, LS3MIP, ??",
+    "od550aer_tavg-u-hxy-u": "AOD from the ambient aerosls (i.e., includes aerosol water).  Does not include AOD from stratospheric aerosols if these are prescribed but includes other possible background aerosol types. Needs a comment attribute \"wavelength: 550 nm\"",
+    "orog_tavg-u-hxy-is": "The surface called \"surface\" means the lower boundary of the atmosphere. Altitude is the (geometric) height above the geoid, which is the reference geopotential surface. The geoid is similar to mean sea level.",
+    "pctisccp_tavg-u-hxy-cl": "time-means are weighted by the ISCCP Total Cloud Fraction - see  <https://www.cfmip.org/tools-and-data/cosp>",
+    "pfull_tavg-al-hxy-u": "The atmospheric pressure at the model layer midpoints for all times and levels in the associated output variables",
+    "phalf_tavg-alh-hxy-u": "The atmospheric pressure at the model layer interfaces for all times and levels in the associated output variables",
+    "phyc_tavg-ols-hxy-sea": "sum of phytoplankton carbon component concentrations.  In most (all?) cases this is the sum of phycdiat and phycmisc (i.e., \"Diatom Carbon Concentration\" and \"Non-Diatom Phytoplankton Carbon Concentration\"",
+    "pr_tavg-u-hxy-u": "at surface; includes both liquid and solid phases from all types of clouds (both large-scale and convective)",
+    "pr_tmax-u-hxy-u": "In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "pr_tpt-u-hxy-u": "at surface; includes both liquid and solid phases from all types of clouds (both large-scale and convective)",
+    "prsn_tavg-u-hxy-is": "quantity averaged over ice_sheet (meaning grounded ice sheet and floating ice shelf) only, to avoid contamination from other surfaces (eg: permafrost)",
+    "prsn_tavg-u-hxy-u": "at surface.  Includes precipitation of all forms water in the solid phase.  This is the 3-hour mean snowfall flux.",
+    "ps_tavg-u-hxy-u": "surface pressure (not mean sea-level pressure), 2-D field to calculate the 3-D pressure field from hybrid coordinates",
+    "ps_tpt-u-hxy-u": "sampled synoptically to diagnose atmospheric tides, this is better than mean sea level pressure.",
+    "psl_tavg-u-hxy-u": "not, in general, the same as surface pressure",
+    "psl_tpt-u-hxy-u": "Sea level pressure",
+    "residualfrac_tavg-u-hxy-u": "fraction of entire grid cell  that is land and is covered by \"non-vegetation\" and \"non-bare-soil\" (e.g., urban, ice, lakes, etc.)",
+    "rlds_tavg-u-hxy-is": "The surface called \"surface\" means the lower boundary of the atmosphere. \"longwave\" means longwave radiation. Downwelling radiation is radiation from above. It does not mean \"net downward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rlds_tavg-u-hxy-u": "The surface called \"surface\" means the lower boundary of the atmosphere. \"longwave\" means longwave radiation. Downwelling radiation is radiation from above. It does not mean \"net downward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rls_tavg-u-hxy-u": "Net longwave surface radiation",
+    "rlus_tavg-u-hxy-is": "The surface called \"surface\" means the lower boundary of the atmosphere. \"longwave\" means longwave radiation. Upwelling radiation is radiation from below. It does not mean \"net upward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rlus_tavg-u-hxy-u": "The surface called \"surface\" means the lower boundary of the atmosphere. \"longwave\" means longwave radiation. Upwelling radiation is radiation from below. It does not mean \"net upward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rlut_tavg-u-hxy-u": "at the top of the atmosphere (to be compared with satellite measurements)",
+    "rlutcs_tavg-u-hxy-u": "Upwelling clear-sky longwave radiation at top of atmosphere",
+    "rsds_tavg-u-hxy-is": "quantity averaged over ice_sheet (meaning grounded ice sheet and floating ice shelf) only, to avoid contamination from other surfaces (eg: permafrost)",
+    "rsds_tavg-u-hxy-u": "Hourly downward solar radiation flux at the surface",
+    "rsdt_tavg-u-hxy-u": "Shortwave radiation incident at the top of the atmosphere",
+    "rss_tavg-u-hxy-u": "Net downward shortwave radiation at the surface",
+    "rsus_tavg-u-hxy-is": "The surface called \"surface\" means the lower boundary of the atmosphere. \"shortwave\" means shortwave radiation. Upwelling radiation is radiation from below. It does not mean \"net upward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rsus_tavg-u-hxy-u": "The surface called \"surface\" means the lower boundary of the atmosphere. \"shortwave\" means shortwave radiation. Upwelling radiation is radiation from below. It does not mean \"net upward\". When thought of as being incident on a surface, a radiative flux is sometimes called \"irradiance\". In addition, it is identical with the quantity measured by a cosine-collector light-meter and sometimes called \"vector irradiance\". In accordance with common usage in geophysical disciplines, \"flux\" implies per unit area, called \"flux density\" in physics.",
+    "rsut_tavg-u-hxy-u": "TOA outgoing shortwave radiation",
+    "rsutcs_tavg-u-hxy-u": "Calculated in the absence of clouds.",
+    "sbl_tavg-u-hxy-is": "The snow and ice sublimation flux is the loss of snow and ice mass per unit area from the surface resulting from their direct conversion to water vapor that enters the atmosphere.",
+    "sfcwind_tavg-h10m-hxy-u": "This is the mean of the speed, not the speed computed from the mean u and v components of wind",
+    "sfdsi_tavg-u-hxy-sea": "Basal salt flux into ocean from sea ice. This field is physical, and it arises since sea ice has a nonzero salt content, so it exchanges salt with the liquid ocean upon melting and freezing.",
+    "sftgrf_tavg-u-hxy-u": "This is needed in case the grounded ice sheet area changes in time (NO floating ice shelf)",
+    "siarea_tavg-u-hm-u": "Total integrated area of sea ice in the Northern Hemisphere (where siconc > 0). Does not include grid cells partially covered by land.",
+    "siextent_tavg-u-hm-u": "Total integrated area of all Northern Hemisphere grid cells that are covered by at least 15% areal fraction of sea ice (siconc >= 15). Does not include grid cells partially covered by land.",
+    "sisnmass_tavg-u-hm-si": "Total integrated mass of snow on sea ice in the Northern Hemisphere.",
+    "sivol_tavg-u-hm-u": "Total integrated volume of sea ice in the Northern Hemisphere.",
+    "snc_tavg-u-hxy-lnd": "Percentage of each grid cell that is occupied by snow that rests on land portion of cell.",
+    "snd_tavg-u-hxy-lnd": "where land over land, this is computed as the mean thickness of snow in the land portion of the grid cell (averaging over the entire land portion, including the snow-free fraction).  Reported as missing where the land fraction is 0.",
+    "snicem_tavg-u-hxy-is": "Loss of snow and ice mass resulting from surface melting. Computed as the total surface melt on the land ice portion of the grid cell divided by land ice area in the grid cell.",
+    "snm_tavg-u-hxy-lnd": "Computed as the total surface melt water on the land portion of the grid cell divided by the land area in the grid cell; report as 0.0 for snow-free land regions; report as missing where the land fraction is 0.",
+    "snw_tavg-u-hxy-lnd": "Computed as the mass of surface snow on the land portion of the grid cell divided by the land area in the grid cell; reported as missing where the land fraction is 0; excluded is snow on vegetation canopy or on sea ice.",
+    "so_tavg-ol-hxy-sea": "Sea water salinity is the salt content of sea water, often on the Practical Salinity Scale of 1978. However, the unqualified term 'salinity' is generic and does not necessarily imply any particular method of calculation. The units of salinity are dimensionless and the units attribute should normally be given as 1e-3 or 0.001 i.e. parts per thousand.",
+    "t20d_tavg-u-hxy-sea": "Monthly 20C isotherm depth",
+    "ta_tavg-p39-hy-air": "Zonal mean temperature of air with the extended number of vertical levels.",
+    "tas_tavg-h2m-hxy-u": "near-surface (usually, 2 meter) air temperature",
+    "tauuo_tavg-u-hxy-sea": "The stress on the liquid ocean from interactions with overlying atmosphere, sea ice, ice shelf, etc.",
+    "tauv_tavg-u-hxy-u": "Downward northward wind stress at the surface",
+    "tauvo_tavg-u-hxy-sea": "The stress on the liquid ocean from interactions with overlying atmosphere, sea ice, ice shelf, etc.",
+    "treefrac_tavg-u-hxy-u": "Percentage of entire grid cell  that is covered by trees.",
+    "ts_tavg-u-hxy-is": "quantity averaged over ice_sheet (meaning grounded ice sheet and floating ice shelf) only, to avoid contamination from other surfaces (eg: permafrost)",
+    "ts_tpt-u-hxy-u": "Temperature of the lower boundary of the atmosphere",
+    "ua_tavg-p39-hy-air": "Zonal wind (positive in a eastward direction).",
+    "uas_tpt-h10m-hxy-u": "Zonal wind (positive in a eastward direction) at 10 meters above the surface.",
+    "vas_tavg-h10m-hxy-u": "Northward component of the near surface wind",
+    "vas_tpt-h10m-hxy-u": "Meridional wind (positive in a northward direction) at 10 meters above the surface.",
+    "zg_tavg-p39-hy-air": "Geopotential is the sum of the specific gravitational potential energy relative to the geoid and the specific centripetal potential energy. Geopotential height is the geopotential divided by the standard acceleration due to gravity. It is numerically similar to the altitude (or geometric height) and not to the quantity with standard name height, which is relative to the surface.",
+    "zmeso_tavg-ol-hxy-sea": "carbon  concentration from mesozooplankton (20-200 um) component alone",
+    "zmicro_tavg-ol-hxy-sea": "carbon  concentration from the microzooplankton (<20 um) component alone",
+    "zos_tavg-u-hxy-sea": "This is the effective dynamic sea level, so should have zero global area mean. zos is the effective sea level as if sea ice (and snow) at a grid cell were converted to liquid seawater (Campin et al., 2008). For OMIP, do _not _record inverse barometer responses from sea-ice (and snow) loading in zos. See (Griffies et al, 2016, https://doi.org/10.5194/gmd-9-3231-2016).",
+    "zostoga_tavg-u-hm-sea": "There is no CMIP6 request for zosga nor zossga."
+  },
+  "context_choices": {
+    "siarea_tavg-u-hm-u": {
+      "attribute": "region",
+      "values": {
+        "nh": "Total integrated area of sea ice in the Northern Hemisphere (where siconc > 0). Does not include grid cells partially covered by land.",
+        "sh": "Total integrated area of sea ice in the Southern Hemisphere (where siconc > 0). Does not include grid cells partially covered by land."
+      }
+    },
+    "siextent_tavg-u-hm-u": {
+      "attribute": "region",
+      "values": {
+        "nh": "Total integrated area of all Northern Hemisphere grid cells that are covered by at least 15% areal fraction of sea ice (siconc >= 15). Does not include grid cells partially covered by land.",
+        "sh": "Total integrated area of all Southern Hemisphere grid cells that are covered by at least 15% areal fraction of sea ice (siconc >= 15). Does not include grid cells partially covered by land."
+      }
+    },
+    "sisnmass_tavg-u-hm-si": {
+      "attribute": "region",
+      "values": {
+        "nh": "Total integrated mass of snow on sea ice in the Northern Hemisphere.",
+        "sh": "Total integrated mass of snow on sea ice in the Southern Hemisphere."
+      }
+    },
+    "sivol_tavg-u-hm-u": {
+      "attribute": "region",
+      "values": {
+        "nh": "Total integrated volume of sea ice in the Northern Hemisphere.",
+        "sh": "Total integrated volume of sea ice in the Southern Hemisphere."
+      }
+    },
+    "prsn_tavg-u-hxy-u": {
+      "attribute": "frequency",
+      "values": {
+        "3hr": "at surface.  Includes precipitation of all forms water in the solid phase.  This is the 3-hour mean snowfall flux."
+      },
+      "default": "Precipitation rate at surface: Includes precipitation of all forms of water in the solid phase."
+    },
+    "mrro_tavg-u-hxy-lnd": {
+      "attribute": "frequency",
+      "values": {
+        "3hr": "the total runoff (including \"drainage\" through the base of the soil model) leaving the land portion of the grid cell divided by the land area in the grid cell, averaged over the 3-hour interval."
+      },
+      "default": "computed as the total runoff (including \"drainage\" through the base of the soil model) leaving the land portion of the grid cell divided by the land area in the grid cell."
+    },
+    "evspsblsoi_tavg-u-hxy-u": {
+      "attribute": "frequency",
+      "values": {
+        "day": "Water evaporation flux from soil but for daily averages i.e., the evspsblsoi variable, which is only currently defined for monthly averages"
+      },
+      "default": "Water evaporation from soil"
+    },
+    "evspsblveg_tavg-u-hxy-u": {
+      "attribute": "frequency",
+      "values": {
+        "day": "The same as the current variable evspsblveg but defined on daily timescales."
+      },
+      "default": "Evaporation from canopy"
+    },
+    "t20d_tavg-u-hxy-sea": {
+      "attribute": "frequency",
+      "values": {
+        "mon": "Monthly 20C isotherm depth",
+        "day": "Daily 20C isotherm depth"
+      }
+    },
+    "cl_tavg-al-hxy-u": {
+      "attribute": "variable.units",
+      "values": {
+        "%": "Percentage cloud cover, including both large-scale and convective cloud.",
+        "1": "Includes both large-scale and convective cloud."
+      }
+    },
+    "clt_tavg-u-hxy-u": {
+      "attribute": "variable.units",
+      "values": {
+        "%": "Total cloud area fraction (reported as a percentage) for the whole atmospheric column, as seen from the surface or the top of the atmosphere. Includes both large-scale and convective cloud.",
+        "1": "for the whole atmospheric column, as seen from the surface or the top of the atmosphere. Include both large-scale and convective cloud."
+      }
+    },
+    "snc_tavg-u-hxy-lnd": {
+      "attribute": "variable.units",
+      "values": {
+        "%": "Percentage of each grid cell that is occupied by snow that rests on land portion of cell.",
+        "1": "Fraction of each grid cell that is occupied by snow that rests on land portion of cell."
+      }
+    },
+    "treefrac_tavg-u-hxy-u": {
+      "attribute": "variable.units",
+      "values": {
+        "%": "Percentage of entire grid cell  that is covered by trees.",
+        "1": "fraction of entire grid cell  that is covered by trees."
+      }
+    }
+  }
+}

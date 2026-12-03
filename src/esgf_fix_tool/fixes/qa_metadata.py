@@ -303,14 +303,22 @@ def convert_basin_region_mask(ds):
 
 @fix("drop_olevel_bounds_units")
 def drop_olevel_bounds_units(ds):
-    bounds = ds.variables.get("olevel_bounds")
-    if bounds is None or "units" not in bounds.ncattrs():
+    # C067 may have renamed the same ocean bounds earlier in this batch.
+    # Resolve its current name while keeping the parent/units guards below.
+    names = [name for name in ("olevel_bounds", "lev_bnds") if name in ds.variables]
+    if not names:
+        return False
+    if len(names) != 1:
+        raise ValueError("Ambiguous ocean vertical bounds for units removal")
+    name = names[0]
+    bounds = ds[name]
+    if "units" not in bounds.ncattrs():
         return False
     axis = bounds.dimensions[0] if bounds.ndim == 2 else None
     parent = ds.variables.get(axis) if axis in ("olevel", "lev") else None
     if (
         parent is None
-        or getattr(parent, "bounds", None) != "olevel_bounds"
+        or getattr(parent, "bounds", None) != name
         or parent.dimensions != (axis,)
         or bounds.shape[-1] != 2
         or getattr(parent, "units", None) != "m"
@@ -617,20 +625,53 @@ def normalize_text_padding(ds, coordinate="sector"):
 
 @fix("fix_registry_comment")
 def fix_registry_comment(ds, var, replace_expected=False, expected_values=None):
-    """Remove only the audited Markdown escapes from a registry-compatible comment."""
+    """Set reviewed CV text or normalize audited Markdown escapes, preserving science."""
 
     if expected_values is not None:
-        # User-approved missing-comment case: the checker supplies the exact CV
-        # value. Parse its literal list without evaluating code or selecting an
-        # arbitrary alternative. Existing scientific comments are left intact.
+        # Parse the checker's literal list without evaluating code. Reject
+        # empty/parameterized values before resolving any reviewed alternative.
         values = ast.literal_eval(expected_values)
-        if (replace_expected or not isinstance(values, list) or len(values) != 1
-                or not isinstance(values[0], str) or not values[0].strip()
-                or re.search(r"\{[A-Z]\}", values[0])):
-            raise ValueError("Missing comment requires one explicit, unparameterized CV value")
+        if (replace_expected or not isinstance(values, list) or not values
+                or any(not isinstance(value, str) or not value.strip()
+                       or re.search(r"\{[A-Z]\}", value) for value in values)):
+            raise ValueError("Missing comment requires explicit, unparameterized CV values")
         if var not in ds.variables:
             raise ValueError(f"Missing variable for registry comment: {var}")
-        return set_var_attr_if_matches(ds, var, "comment", "", values[0])
+        v = ds[var]
+        if getattr(v, "comment", ""):
+            return False  # A stale missing-comment plan never replaces existing text.
+        description = getattr(v, "description", "")
+        if len(values) == 1:
+            value = values[0]
+        else:
+            # The generic variable registry may merge descriptions of different
+            # products (e.g. surface versus full-depth chlorophyll). Select the
+            # exact brand's audited CV description, never an arbitrary first item.
+            reference = json.loads(Path(__file__).with_name("registry_comment_choices.json").read_text())
+            brand = getattr(ds, "branded_variable", "")
+            key = brand.casefold()
+            preferred = reference["choices"].get(key)
+            context = reference.get("context_choices", {}).get(key)
+            if context:
+                # One brand can cover both hemispheres or several frequencies.
+                # Resolve those explicit distinctions before selecting its text.
+                attribute = context["attribute"]
+                owner = v if attribute.startswith("variable.") else ds
+                actual = getattr(owner, attribute.rsplit(".", 1)[-1], "")
+                preferred = context["values"].get(actual, context.get("default"))
+            if (brand.split("_", 1)[0].casefold() == var.casefold()
+                    and preferred in values):
+                value = preferred
+            elif not context and isinstance(description, str) and description in values:
+                # Outside the audited brands, preserve a producer's description
+                # only when it is itself an explicitly accepted CV alternative.
+                value = description
+            else:
+                raise ValueError(
+                    f"Missing comment for {var}: {len(values)} CV alternatives; "
+                    "no exact description match or matching branded-variable CV reference"
+                )
+        return set_var_attr_if_matches(ds, var, "comment", "", value)
 
     # Load the audited observed/expected text for this exact branded variable.
     entries = json.loads(Path(__file__).with_name("comment_specs.json").read_text())

@@ -633,3 +633,18 @@ Monthly climatology reconstruction accepts the reviewed spatial clause
 `area: mean where air` and keeps it alongside `time: mean within years time:
 mean over years`. Complete monthly years and the existing missing-value checks
 remain required; the statistical operation is unchanged.
+
+
+### Missing registry comments with several accepted values
+
+C002c handles a missing variable `comment` independently of the global parent experiment id.
+When the checker lists one literal CV value, that text is used. For the 94 products reviewed
+on 2026-12-03, multiple alternatives are resolved by the exact branded-variable description
+in `fixes/registry_comment_choices.json` (CMIP7_CVs commit recorded in the file). This prevents
+mixing surface/full-depth, zonal/full-grid or land/ice-sheet descriptions. Explicit
+hemisphere, frequency and percentage/fraction alternatives also follow the file metadata. The selected text
+must still be an exact member of the alternatives supplied by the current QA report.
+Outside this reference, an existing `description` can resolve the choice only if it exactly
+matches an accepted alternative. Otherwise preparation reports the unresolved alternatives.
+An existing nonempty `comment` is preserved, as are `description`, scientific arrays and encoding.
+Malformed, empty or parameterized lists are refused. No model or experiment constraint is added.

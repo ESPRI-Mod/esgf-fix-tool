@@ -85,7 +85,7 @@
   params:
     var: '{var}'
     expected_values: '{values}'
-  note: User-approved addition of the exact CV text when comment is absent/empty, including areacellr/rivi/rivo. Reuse the existing registry-comment method; preserve description, scientific arrays and any existing nonempty comment. Require one explicit value; refuse ambiguous lists or cluster placeholders. No model/experiment restriction.
+  note: User-approved addition of the exact CV text when comment is absent/empty, including areacellr/rivi/rivo. Reuse the existing registry-comment method; preserve description, scientific arrays and any existing nonempty comment. For multiple values, prefer the audited description of the exact branded variable, then an exact existing description, only when the chosen text is included in the reported CV list. Refuse unresolved alternatives and cluster placeholders. No model/experiment restriction.
 
 - id: C083c
   check: \[CMIP7\] \[ATTR004\] Variable '(?P<var>[^']+)' attribute 'cell_measures' registry expected-term check$
