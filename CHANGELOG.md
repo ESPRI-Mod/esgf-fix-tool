@@ -16,6 +16,17 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ### Fixed
 
+- Extend C123 to parent_experiment_id=esm_piControl-spinup as well as esm_piControl, preserving
+  the suffix and matching both vocabulary and consistency diagnostics. Keep direct guarded updates.
+- Resolve C002c's multiple CV comments using the exact branded-variable description for the 94
+  reported products, including tauuo/tauvo, from the pinned CMIP7_CVs snapshot. Require exact
+  membership in the QA-provided alternatives; retain existing comments and description attributes.
+  Resolve hemisphere, frequency and percentage/fraction alternatives from the file metadata.
+  Unknown brands may reuse an exactly accepted existing description. Never select an arbitrary
+  first alternative or write clustered placeholders.
+- Make C079 remove duplicate ocean-bounds units after C067 renames olevel_bounds to lev_bnds,
+  retaining the metre-valued parent/shape/reference checks and preserving all numerical arrays.
+
 - Automatically retire the approved g245 copy of co2mass_tavg-u-hm-u when the same-period g243
   series (or its renamed g010 output) has identical decoded values, masks, ordered time coordinates,
   units and time bounds. Keep the existing ATM/SRF and retired CHM policies separate.

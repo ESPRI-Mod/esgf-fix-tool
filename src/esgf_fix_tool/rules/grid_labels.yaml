@@ -92,12 +92,12 @@
 
 - id: C123
   check: '\[CMIP7\] \[(?:ATTR004\] Global attribute ''parent_experiment_id'' vocabulary check|ATTR007c\] Consistency: experiment_id vs parent_experiment_id)$'
-  message: '(?:''esm_piControl'' not found in collection ''experiment'' for NetCDF attribute ''parent_experiment_id''|Inconsistency for ''parent_experiment_id'': CV expects one of \[''esm-piControl''\], file has ''esm_piControl''\.)$'
+  message: >-
+    (?=.*'esm_piControl(?P<suffix>-spinup|)')(?:'esm_piControl(?P=suffix)' not found in collection 'experiment' for NetCDF attribute 'parent_experiment_id'|Inconsistency for 'parent_experiment_id': CV expects one of \['esm-piControl(?P=suffix)'\], file has 'esm_piControl(?P=suffix)'\.)$
   action: fix
   fix: set_global_attr_if_matches
-  params: {attr: parent_experiment_id, expected: esm_piControl, value: esm-piControl}
-  note: CM6-ESMCO2-FT.p1.3.esm-hist.01, every file. The CV's experiment id has a hyphen (ATTR007c gives the expected
-    value). Replace only the exact esm_piControl text; any other value is refused. No model or experiment restriction.
+  params: {attr: parent_experiment_id, expected: 'esm_piControl{suffix}', value: 'esm-piControl{suffix}'}
+  note: Correct only the reviewed underscore typo in esm_piControl and esm_piControl-spinup. Match either the vocabulary or the consistent expected-value diagnostic. Preserve the suffix and every scientific array. No model or experiment restriction.
 
 - id: C124
   check: \[CMIP7\] \[ATTR004\] Global attribute 'activity_id' vocabulary check$
