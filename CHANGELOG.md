@@ -4,7 +4,7 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
-## [0.24.0] - 2026-12-03
+## [0.25.0] - 2026-12-04
 
 ### Fixed
 
@@ -36,6 +36,10 @@ A new or changed rule is at least a minor version: it changes what the tool does
   A changed _FillValue joins one atomic grouped rewrite; an already correct encoding is a no-op.
 - Verify the existing C105 canadian_archipelego to canadian_archipelago correction on the
   three published DRS sea-ice passage products, with direct label updates and unchanged science.
+
+## [0.24.0] - 2026-12-03
+
+### Fixed
 
 - Extend C123 to parent_experiment_id=esm_piControl-spinup as well as esm_piControl, preserving
   the suffix and matching both vocabulary and consistency diagnostics. Keep direct guarded updates.
