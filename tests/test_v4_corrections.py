@@ -200,7 +200,7 @@ def test_integer_basin_units_survive_the_older_units_recipe(tmp_path, reverse):
     from test_basin_mask import make
 
     p = tmp_path / "mask.nc"
-    make(p, dtype="i4")
+    make(p, dtype="i4", fill=np.int32(-999))
     steps = [
         Step("C101", "convert_basin_region_mask", {}),
         Step("C007", "drop_region_units", {"var": "basin", "expected": "1"}),

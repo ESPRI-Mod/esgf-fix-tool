@@ -42,14 +42,39 @@ def _rename_request(path, steps):
         requests.append((i, target))
     if not requests:
         return Path(path), None, None
+    # Grid-label edits and timestamp formatting can be selected together for
+    # site files. Merge their disjoint DRS fields into one final basename, while
+    # still rejecting incompatible proposals for the same field.
+    composed = None
     if len({str(target or path) for _, target in requests}) != 1:
-        raise ValueError("Conflicting filename synchronizations for one file")
+        original = Path(path)
+        fields = original.name.split("_")
+        if len(fields) not in (8, 9):
+            raise ValueError("Conflicting filename synchronizations for one file")
+        edits = {}
+        for _, proposed in requests:
+            if proposed is None:
+                continue
+            parts = proposed.name.split("_")
+            if proposed.parent != original.parent or len(parts) != len(fields):
+                raise ValueError("Conflicting filename synchronizations for one file")
+            for field, (before, after) in enumerate(zip(fields, parts)):
+                if before == after:
+                    continue
+                if field not in (4, 8) or field in edits and edits[field] != after:
+                    raise ValueError("Conflicting filename synchronizations for one file")
+                edits[field] = after
+        for field, value in edits.items():
+            fields[field] = value
+        composed = original.with_name("_".join(fields))
     # Prefer the explicit rename's log entry when both diagnostics were selected.
     i, target = next(
         ((i, target) for i, target in requests
          if steps[i].fix in ("sync_filename_grid_label", "sync_filename_time_range", "trim_filename_seconds")),
         requests[0],
     )
+    if composed is not None:
+        target = composed
     if target is None:
         return Path(path), None, i
     original = Path(path)
@@ -91,8 +116,14 @@ def apply_file(
             actual, target, rename_index = _rename_request(path, others)
             entries = _apply_file(actual, others, dry_run=dry_run, break_hardlinks=break_hardlinks,
                                   continue_on_fix_error=continue_on_fix_error) if others else []
-            if target is not None and entries[rename_index].get("status") in ("failed", "blocked"):
-                target = None
+            rename_methods = {"set_reduced_grid_label", "sync_filename_grid_label",
+                              "sync_filename_time_range", "trim_filename_seconds",
+                              "reduce_replicated_zostoga"}
+            if target is not None and any(
+                step.fix in rename_methods and entry.get("status") in ("failed", "blocked")
+                for step, entry in zip(others, entries)
+            ):
+                target = None  # Never apply the filename part of a failed grid edit.
             if target is not None:
                 # Reserve the destination without ever overwriting an existing file.
                 # Both paths have the same parent, and all NetCDF handles are closed.
@@ -392,7 +423,8 @@ def apply_plan(
                 preflight_errors[path] = exc
                 continue
             if target is not None:
-                drs_targets[path] = str(target)
+                final = effective.get(path)
+                drs_targets[path] = str((final[1] or final[0]) if final else target)
     stats = {"files": 0, "changed": 0, "unchanged": 0, **selection}
     if continue_on_error:
         stats["failed"] = 0

@@ -1,6 +1,6 @@
 - id: C097
   check: '\[CMIP7\] \[ATTR005\] Consistency: Filename vs Global Attributes$'
-  message: Filename component 'grid_label' \('(?P<source>g111|g112|g243|g245)'\) does not match global attribute \('(?P<target>g010|g011|g012|g014)'\)\.$
+  message: Filename component 'grid_label' \('(?P<source>g111|g112|g243|g245)'\) does not match global attribute \('(?P<target>g010|g011|g012|g013|g014)'\)\.$
   action: fix
   fix: sync_filename_grid_label
   params:
@@ -28,7 +28,7 @@
 - id: C089
   check: '\[CMIP7\] \[COORD011\] Registered grid(?: region|-label recommendation)$'
   message: >-
-    (?:File region='nh' is inconsistent with the registered grid region='glb' for registered grid 'g112'\. Verify the intended output region and make the region and grid_label selections consistent\.|The file uses grid_label='g112', but for horizontal_label='hm' and region='nh' it is recommended to use the registered grid_label='g011'\.)$
+    (?:File region='nh' is inconsistent with the registered grid region='glb' for registered grid 'g112'\. Verify the intended output region and make the region and grid_label selections consistent\.|(?:The file uses grid_label='g112', but for horizontal_label='hm' and region='nh' it is recommended to use the registered grid_label='g011'\.|The file uses grid_label='g112' for horizontal_label='hm' and region='nh'\. Reusing the parent grid_label is permitted for this reduced output\. It is, however, recommended to use the registered grid_label='g011'\.))$
   dataset: 'CMIP7\.OCE\.(siarea|siextent|sisnmass|sivol)\.tavg-u-hm-(u|si)\.mon\.nh\.g112\.[^.]+\.[^.]+\.[^.]+$'
   action: fix
   fix: set_reduced_grid_label
@@ -38,7 +38,7 @@
 - id: C090
   check: '\[CMIP7\] \[COORD011\] Registered grid(?: region|-label recommendation)$'
   message: >-
-    (?:File region='sh' is inconsistent with the registered grid region='glb' for registered grid 'g112'\. Verify the intended output region and make the region and grid_label selections consistent\.|The file uses grid_label='g112', but for horizontal_label='hm' and region='sh' it is recommended to use the registered grid_label='g012'\.)$
+    (?:File region='sh' is inconsistent with the registered grid region='glb' for registered grid 'g112'\. Verify the intended output region and make the region and grid_label selections consistent\.|(?:The file uses grid_label='g112', but for horizontal_label='hm' and region='sh' it is recommended to use the registered grid_label='g012'\.|The file uses grid_label='g112' for horizontal_label='hm' and region='sh'\. Reusing the parent grid_label is permitted for this reduced output\. It is, however, recommended to use the registered grid_label='g012'\.))$
   dataset: 'CMIP7\.OCE\.(siarea|siextent|sisnmass|sivol)\.tavg-u-hm-(u|si)\.mon\.sh\.g112\.[^.]+\.[^.]+\.[^.]+$'
   action: fix
   fix: set_reduced_grid_label
@@ -48,17 +48,17 @@
 - id: C091
   check: '\[CMIP7\] \[COORD011\] Registered grid-label recommendation$'
   message: >-
-    The file uses grid_label='(?P<source>g111|g112|g243|g245)', but for horizontal_label='hm' and region='glb' it is recommended to use the registered grid_label='g010'\.$
-  dataset: '(?:CMIP7\.ATM\.co2mass\.tavg-u-hm-u\.mon\.glb\.(?:g111|g243|g245)|CMIP7\.OCE\.(bigthetao|masso|so|sos|thetao|tos|volo)\.tavg-u-hm-sea\.mon\.glb\.g112)\.[^.]+\.[^.]+\.[^.]+$'
+    (?=.*horizontal_label='(?:hm' and region='glb'.*grid_label='g010|hs' and region='glb'.*grid_label='g013)')The file uses grid_label='(?P<source>g111|g112|g243|g245)'(?:, but for| for) horizontal_label='(?P<horizontal>hm|hs)' and region='glb'(?: it is recommended to use the registered grid_label=|\. Reusing the parent grid_label is permitted for this reduced output\. It is, however, recommended to use the registered grid_label=)'(?P<target>g010|g013)'\.$
+  dataset: '(?:(?:CMIP7\.ATM\.co2mass\.tavg-u-hm-u\.mon\.glb\.(?:g111|g243|g245)|CMIP7\.OCE\.(bigthetao|masso|so|sos|thetao|tos|volo)\.tavg-u-hm-sea\.mon\.glb\.g112)\.[^.]+\.[^.]+\.[^.]+$|CMIP7\.[^.]+\.[^.]+\.[^.]+-hs-[^.]+\.[^.]+\.glb\.(?:g111|g112|g243|g245)\.[^.]+\.[^.]+\.[^.]+$)'
   action: fix
   fix: set_reduced_grid_label
-  params: {source: "{source}", horizontal: hm, region: glb, target: g010}
-  note: Atmospheric co2mass time series from g111/g243/g245 and seven ocean reductions with singleton y/x. Synchronize the basename in the same apply transaction; refuse collisions.
+  params: {source: "{source}", horizontal: "{horizontal}", region: glb, target: "{target}"}
+  note: Site products hs/glb use g013 after validating their site dimension, without a model/experiment restriction. Atmospheric co2mass time series from g111/g243/g245 and seven ocean reductions with singleton y/x. Synchronize the basename in the same apply transaction; refuse collisions.
 
 - id: C092
   check: '\[CMIP7\] \[COORD011\] Registered grid-label recommendation$'
   message: >-
-    The file uses grid_label='g112', but for horizontal_label='ht' and region='glb' it is recommended to use the registered grid_label='g014'\.$
+    (?:The file uses grid_label='g112', but for horizontal_label='ht' and region='glb' it is recommended to use the registered grid_label='g014'\.|The file uses grid_label='g112' for horizontal_label='ht' and region='glb'\. Reusing the parent grid_label is permitted for this reduced output\. It is, however, recommended to use the registered grid_label='g014'\.)$
   dataset: 'CMIP7\.OCE\.(hfacrossline|mfo|sfacrossline|siareaacrossline|simassacrossline|sisnmassacrossline)\.tavg-u-ht-(sea|u)\.mon\.glb\.g112\.[^.]+\.[^.]+\.[^.]+$'
   action: fix
   fix: set_reduced_grid_label
@@ -75,7 +75,7 @@
 - id: C094
   check: '\[CMIP7\] \[COORD011\] Registered grid-label recommendation$'
   message: >-
-    The file uses grid_label='g112', but for horizontal_label='hm' and region='glb' it is recommended to use the registered grid_label='g010'\.$
+    (?:The file uses grid_label='g112', but for horizontal_label='hm' and region='glb' it is recommended to use the registered grid_label='g010'\.|The file uses grid_label='g112' for horizontal_label='hm' and region='glb'\. Reusing the parent grid_label is permitted for this reduced output\. It is, however, recommended to use the registered grid_label='g010'\.)$
   dataset: 'CMIP7\.OCE\.zostoga\.tavg-u-hm-sea\.(day|mon)\.glb\.g112\.[^.]+\.[^.]+\.[^.]+$'
   action: fix
   fix: set_reduced_grid_label

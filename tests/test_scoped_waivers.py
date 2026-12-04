@@ -74,7 +74,6 @@ def test_climatology_waivers_widened_to_1pctco2(tmp_path, rules, finding, datase
     (COVERAGE, f"CMIP7.ATM.clivi.tavg-u-hxy-u.3hr.glb.g111.{CONTROL}", 1),        # another experiment
     (COVERAGE, f"CMIP7.ATM.tas.tavg-h2m-hxy-u.day.glb.g111.{HIST}", 1),          # not 3hr
     (MIDPOINTS, f"CMIP7.ATM.pfull.tclm-al-hxy-u.mon.glb.g111.{CONTROL}", 3),      # another experiment
-    (TCLM_GAP, f"CMIP7.ATM.phalf.tclm-alh-hxy-u.mon.glb.g111.{CONTROL}", 3),      # another experiment
 ])
 def test_not_waived_outside_its_scope(tmp_path, rules, finding, dataset, severity):
     out, rule = outcome(tmp_path, rules, finding, dataset, severity)

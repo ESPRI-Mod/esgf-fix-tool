@@ -130,7 +130,7 @@ def test_288_values_equal_day_means_masks_compression_replay(tmp_path, calendar,
         assert "time3" not in ds.variables and "time3" not in ds.dimensions
         assert "time_bounds" not in ds.variables
         assert (
-            ds["time"].climatology == "time_bnds"
+            ds["time"].climatology == "climatology_bnds"
             and "bounds" not in ds["time"].ncattrs()
         )
         assert ds["time"].long_name == "Diurnal Mean"
@@ -158,7 +158,7 @@ def test_288_values_equal_day_means_masks_compression_replay(tmp_path, calendar,
         assert [(t.month, t.hour, t.minute) for t in decoded] == [
             (m, h, 30) for m in range(1, 13) for h in range(24)
         ]
-        b = netCDF4.num2date(ds["time_bnds"][:], ds["time"].units, calendar)
+        b = netCDF4.num2date(ds["climatology_bnds"][:], ds["time"].units, calendar)
         assert (b[0, 0].year, b[0, 0].month, b[0, 0].day, b[0, 0].hour) == (
             1979,
             1,
@@ -213,7 +213,7 @@ def test_other_full_year_periods_and_bounds_renaming(tmp_path, years):
     apply_plan(q, tmp_path / "log")
     with netCDF4.Dataset(p) as ds:
         assert "axis_nbounds" not in ds.dimensions
-        assert ds["time_bnds"].dimensions == ("time", "bnds")
+        assert ds["climatology_bnds"].dimensions == ("time", "bnds")
         ids = [i for i, d in enumerate(dates) if d.month == 2]
         expected = values[ids, 0, 0, 0].mean(dtype="f8").astype("f4")
         assert ds["rlut"][24, 0, 0] == expected

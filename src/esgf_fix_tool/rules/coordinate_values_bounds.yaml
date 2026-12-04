@@ -198,14 +198,14 @@
   note: Add explicit registry edges only after checking actual centers/units; no interpolation.
 
 - id: C066
-  check: \[CMIP7\] \[COORD008\] Coordinate bounds$
+  check: '\[CMIP7\] (?:\[COORD008\] Coordinate bounds|\[COORD009\] Coordinate bounds naming recommendations)$'
   message: (?:It is required for climatological time coordinate 'time' to have a climatology attribute naming its climatology
     bounds variable\.|It is required that climatological time coordinate 'time' does not define a bounds attribute; found
-    'time_bounds'\.)$
+    'time_bounds'\.|'time' climatology='(?:time_bounds|time_bnds)'; the configured recommended climatology bounds name is 'climatology_bnds'\.)$
   action: fix
   fix: fix_climatology_reference
   params: {}
-  note: Two diagnostics, one step per file. Reuse the monthly tclm reconstruction to reduce complete yearly monthly series to 12 climatological means and build climatology_bnds. Preserve the approved area:mean where air clause, including ch4/n2o/o3 p19 products. Already reconstructed climatologies only require metadata validation.
+  note: One step per file for climatology-reference diagnostics, including recommended bounds naming. Reuse the monthly tclm reconstruction to reduce complete yearly monthly series to 12 climatological means and build climatology_bnds. Preserve the approved area:mean where air clause, including ch4/n2o/o3 p19 products. Already reconstructed climatologies only require metadata validation.
 
 - id: C067
   check: \[CMIP7\] \[COORD009\] Coordinate bounds naming$

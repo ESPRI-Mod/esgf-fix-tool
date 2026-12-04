@@ -16,6 +16,7 @@ OCEAN_GLOBALS = {"bigthetao", "masso", "so", "sos", "thetao", "tos", "volo"}
 OCEAN_TRANSECTS = {"hfacrossline", "mfo", "sfacrossline"}
 ICE_TRANSECTS = {"siareaacrossline", "simassacrossline", "sisnmassacrossline"}
 GRID_MAPPING = {
+    **{(source, "hs", "glb"): "g013" for source in ("g111", "g112", "g243", "g245")},
     ("g111", "hm", "glb"): "g010",
     ("g243", "hm", "glb"): "g010",
     ("g245", "hm", "glb"): "g010",
@@ -107,12 +108,30 @@ def _check_transect(ds, main):
         raise ValueError("Expected character labels on the reviewed transect axis")
 
 
+def _check_sites(ds, main):
+    """Validate point-series geometry, independent of its vertical/temporal layout."""
+    brand = getattr(ds, "branded_variable", "")
+    prefix = main.name + "_"
+    labels = brand[len(prefix):].split("-") if brand.startswith(prefix) else []
+    if (len(labels) != 4 or labels[2] != "hs"
+            or not main.dimensions or main.dimensions[0] != "time"
+            or main.dimensions.count("time") != 1 or main.dimensions.count("site") != 1
+            or "site" not in ds.dimensions or not len(ds.dimensions["site"])
+            or any(d in main.dimensions for d in ("x", "y", "lat", "lon", "cell"))):
+        raise ValueError("Expected a time series on the declared site dimension for hs/glb")
+
+
 @fix("set_reduced_grid_label")
 def set_reduced_grid_label(ds, source, horizontal, region, target):
     _check_mapping(source, horizontal, region, target)
     current = getattr(ds, "grid_label", "")
     variable = getattr(ds, "variable_id", "")
-    frequencies = ("day", "mon") if variable == "zostoga" else ("mon",)
+    # A point grid is independent of temporal frequency (the current audit is
+    # subhr). Keep the existing frequency restrictions for the other recipes.
+    frequency = getattr(ds, "frequency", "")
+    frequencies = (frequency,) if horizontal == "hs" and frequency else (
+        ("day", "mon") if variable == "zostoga" else ("mon",)
+    )
     if (
         current not in (source, target)
         or getattr(ds, "horizontal_label", "") != horizontal
@@ -120,13 +139,15 @@ def set_reduced_grid_label(ds, source, horizontal, region, target):
         or getattr(ds, "frequency", "") not in frequencies
     ):
         raise ValueError(
-            "The file's grid, region or simulation differs from the reviewed case"
+            "The file's grid, region or frequency differs from the reviewed case"
         )
     main = ds.variables.get(variable)
     if main is None:
         raise ValueError("Missing declared science variable")
     if horizontal == "hm":
         _check_horizontal_mean(ds, main, source, region)
+    elif horizontal == "hs":
+        _check_sites(ds, main)
     else:
         _check_transect(ds, main)
 
