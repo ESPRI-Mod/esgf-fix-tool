@@ -8,6 +8,27 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ### Fixed
 
+- Normalize the diurnal climatology bounds name to climatology_bnds through C066's existing recipe,
+  including the new COORD009 naming recommendation. Already reduced 288-point files need only a
+  variable/reference rename; their scientific values and time/bounds arrays are preserved exactly.
+  C128 writes the same canonical name for new reductions and accepts legacy names on replay.
+- Extend C091/C097 and the existing grid-label recipe to hs/glb -> g013 on validated site-series
+  geometry, including all 85 product groups (131 files) reported in the AMIP audit. Keep data,
+  coordinates, ordering and compression; do not constrain the model or experiment.
+- Compose grid-label and timestamp-format filename edits into a single final basename, retaining
+  same-field conflict and collision checks. Log the actual final path, and do not apply the
+  filename component of a failed grid edit. Compatible layout fixes still share one grouped rewrite.
+
+- Accept the new COORD011 reduced-output recommendation wording (parent grid_label is permitted)
+  in C089-C094 alongside the legacy wording. Reuse the reviewed hm/glb to g010, hm/nh to g011,
+  hm/sh to g012 and ht/glb to g014 mappings, keeping product/geometry and collision guards.
+  The global attribute and filename remain synchronized without rewriting scientific data.
+
+- Extend W003's inter-file time-axis gap waiver to every tclm branded product, without model,
+  experiment or frequency restrictions, including published DRS dataset identifiers.
+  Keep action=waive with no fix, ordinary-series gaps and all other diagnostics active,
+  and the previously reviewed tclmdc scope unchanged.
+
 - Use int32 -999 for both _FillValue and missing_value on basin_ti-u-hxy-u, matching
   CMIP7_ocean's int_missing_value. Reuse C101 for the two constant-check diagnostics on flat
   and published DRS fixed-field datasets. Recode only declared missing samples, preserving

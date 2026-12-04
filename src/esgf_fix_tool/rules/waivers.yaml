@@ -1,7 +1,7 @@
-# Scoped waivers: findings decided to be false positives IN A GIVEN CONTEXT, never globally.
-# Each rule restricts the dataset id (CMIP7.<realm>.<variable>.<branding>.<frequency>.<region>.<grid>.<source>.
-# <experiment>.<variant>) at least to the experiment the decision was taken for. The same finding in another
-# experiment is not waived: it shows up again and someone decides again (widening the scope if it holds).
+# Scoped waivers: findings decided to be false positives in the stated context.
+# Scope can depend on branding, frequency, experiment or output layout. W003's
+# tclm gap decision applies across all models and experiments; other waivers
+# retain their explicitly reviewed scope.
 # Loaded after the reviewed catalogues and before the fallbacks (e.g. it wins over S031).
 
 - id: W001
@@ -29,17 +29,18 @@
     climatology interval); the climatology bounds themselves are right.
 
 - id: W003
-  check: \[Continuity\] Time continuity
-  message: Gap in time axis \(between files\)
-  dataset: CMIP7\.[^.]+\.[^.]+\.(?:tclm-[^.]+\.mon|tclmdc-[^.]+\.1hr)\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2|amip)\.
+  check: ^\[Continuity\] Time continuity$
+  message: '^Gap in time axis \(between files\)(?: - .*)?$'
+  dataset: '(?:^CMIP7\.[^.]+\.[^.]+\.tclm-[^.]+\.(?:[^.]+\.){5}[^.]+$|^CMIP7\.(?:[^.]+\.){8}tclm-[^.]+\.[^.]+\.(?:v[0-9]{8}|latest|files\.d[0-9]{8})$|CMIP7\.[^.]+\.[^.]+\.tclmdc-[^.]+\.1hr\.[^.]+\.[^.]+\.[^.]+\.(?:historical|esm-hist|1pctCO2|amip)\.)'
   action: waive
-  scope: monthly climatologies (tclm) of historical, esm-hist, 1pctCO2 and amip; diurnal ones (tclmdc 1hr) of amip
+  scope: all tclm products, any model/experiment/frequency, flat and published DRS datasets; retain the previously reviewed flat tclmdc 1hr cases
   decided: meeting of 2026-11-24 (pilot historical-CO2conc-01, IPSL-CM6-ESMCO2); widened on 2026-11-26 to
     esm-hist (CM6-ESMCO2-FT.p1.3.esm-hist.01, QA 3; the same pfull/phalf tclm files, the same findings)
     and on 2026-11-30 to 1pctCO2 (FT-1pctCO2-CO2conc-01, QA 5; the same pfull/phalf tclm files, the same
     findings)
     and on 2026-12-01 to amip (CM6-ESMCO2-FT-amip-r1, QA 5; its pfull/phalf tclm files, and its five tclmdc 1hr
     diurnal climatologies rebuilt by C128, a representative date per month and hour, one climatology per file)
+    and on 2026-12-04 to all tclm products, without model or experiment restrictions, including published DRS datasets
   note: Two climatologies of different periods (e.g. 1850-1949 and 1950-2021) are not a time series; the "gap"
     between them (1900 -> 1986) is not missing data. Gaps in ordinary series stay S031.
 

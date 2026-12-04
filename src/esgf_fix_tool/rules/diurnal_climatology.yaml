@@ -9,4 +9,4 @@
   action: fix
   fix: rebuild_diurnal_climatology
   params: {}
-  note: User-approved monthly diurnal climatology (2026-11-30). Daily records with 24 hourly slots become 288 records on time (month then hour), with valid-sample daily means across all years. Validate whole calendar years from the filename and the observed XIOS hourly-tick/year-reset bug. Use time:climatology=time_bnds and time:long_name=Diurnal Mean, remove time3, retain scientific metadata/compression and filename. Stream one verified atomic rewrite; refuse other source structures. No source_id or experiment restriction.
+  note: User-approved monthly diurnal climatology (2026-11-30). Daily records with 24 hourly slots become 288 records on time (month then hour), with valid-sample daily means across all years. Validate whole calendar years from the filename and the observed XIOS hourly-tick/year-reset bug. Use time:climatology=climatology_bnds and time:long_name=Diurnal Mean, remove time3, retain scientific metadata/compression and filename. Stream one verified atomic rewrite; refuse other source structures. No source_id or experiment restriction.

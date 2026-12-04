@@ -22,6 +22,7 @@ SUFFIX = "tclmdc-u-hxy-u"
 METHODS = "time: mean within days time: mean over days time: mean over years"
 RANGE = re.compile(r"_(\d{12})-(\d{12})\.nc$")
 TIME_BOUNDS = {"time_bounds", "time_bnds", "climatology_bnds"}
+CLIMATOLOGY_BOUNDS = "climatology_bnds"
 
 
 def _path(ds):
@@ -112,23 +113,25 @@ def _method(text):
     return (re.sub(r"\s+", " ", match["area"]) if match["area"] else "") + METHODS
 
 
-def _validate_reduced(ds, times, pairs):
+def _validate_reduced(ds, times, pairs, *, allow_legacy=False):
     if "time3" in ds.variables or "time3" in ds.dimensions:
         raise ValueError("Reduced diurnal climatology still contains time3")
     t = ds["time"]
+    ref = getattr(t, "climatology", "")
+    names = TIME_BOUNDS if allow_legacy else {CLIMATOLOGY_BOUNDS}
     if (
         t.dimensions != ("time",)
         or t.shape != (288,)
-        or getattr(t, "climatology", "") != "time_bnds"
+        or ref not in names
         or "bounds" in t.ncattrs()
-        or "time_bnds" not in ds.variables
+        or ref not in ds.variables
     ):
         raise ValueError(
-            "Expected one 288-point time axis linked to time_bnds by climatology"
+            "Expected one 288-point time axis linked to climatology_bnds by climatology"
         )
-    b = ds["time_bnds"]
+    b = ds[ref]
     if b.dimensions != ("time", "bnds") or b.dtype != np.dtype("f8"):
-        raise ValueError("Expected double time_bnds(time,bnds)")
+        raise ValueError("Expected double climatology bounds (time,bnds)")
     if not np.allclose(_numeric(t), times, rtol=0, atol=1e-8) or not np.allclose(
         _numeric(b), pairs, rtol=0, atol=1e-8
     ):
@@ -148,7 +151,7 @@ def verify(source, output):
         for v in ds.variables.values():
             if (
                 "time" in v.dimensions
-                and v.name not in ("time", "time_bnds")
+                and v.name not in ("time", CLIMATOLOGY_BOUNDS)
                 and getattr(v, "cell_methods", "")
                 != _method(getattr(v, "cell_methods", ""))
             ):
@@ -168,7 +171,7 @@ def rebuild_diurnal_climatology(ds):
     fields, edits = [], []
     reduced = "time3" not in ds.dimensions and t.shape == (288,)
     if reduced:
-        _validate_reduced(ds, times, pairs)
+        _validate_reduced(ds, times, pairs, allow_legacy=True)
     else:
         # Confirm both the 24 hourly bins and the erroneous yearly-reset axis.
         h = ds.variables.get("time3")
@@ -252,19 +255,27 @@ def rebuild_diurnal_climatology(ds):
         raise ValueError("Packed time coordinates are not approved")
 
     changed = False
+    ref = getattr(t, "climatology", "") or getattr(t, "bounds", "")
+    if ref != CLIMATOLOGY_BOUNDS:
+        if CLIMATOLOGY_BOUNDS in ds.variables:
+            raise ValueError("Conflicting climatology_bnds variable")
+        # Already reduced files only need this identifier/reference edit. Their
+        # dates, intervals and scientific values are not averaged a second time.
+        ds.renameVariable(ref, CLIMATOLOGY_BOUNDS)
+        from .coordinates import _replace_references
+
+        _replace_references(ds, ref, CLIMATOLOGY_BOUNDS)
+        changed = True
+    if any(n in ds.variables for n in TIME_BOUNDS - {CLIMATOLOGY_BOUNDS}):
+        raise ValueError("Unexpected extra temporal bounds variable")
+    if getattr(t, "climatology", "") != CLIMATOLOGY_BOUNDS:
+        t.setncattr("climatology", CLIMATOLOGY_BOUNDS)
+        changed = True
+    if "bounds" in t.ncattrs():
+        t.delncattr("bounds")
+        changed = True
     if not reduced:
-        ref = getattr(t, "climatology", "") or getattr(t, "bounds", "")
-        if ref != "time_bnds":
-            if "time_bnds" in ds.variables:
-                raise ValueError("Conflicting time_bnds variable")
-            ds.renameVariable(ref, "time_bnds")
-        # Do not retain hidden duplicates of invalid temporal axes/bounds.
-        if any(n in ds.variables for n in TIME_BOUNDS - {"time_bnds"}):
-            raise ValueError("Unexpected extra temporal bounds variable")
         ds.deleteVariable("time3")
-        t.setncattr("climatology", "time_bnds")
-        if "bounds" in t.ncattrs():
-            t.delncattr("bounds")
         object.__setattr__(
             ds,
             "_diurnal_climatology",
@@ -308,9 +319,9 @@ def configure(batch, preview):
     batch.dimensions.pop("time3")
     batch.dimensions.setdefault("bnds", (None, 2, False))
     for name, spec in batch.variables.items():
-        if name in ("time", "time_bnds"):
+        if name in ("time", CLIMATOLOGY_BOUNDS):
             spec.data = state["time" if name == "time" else "bounds"].astype(spec.dtype)
-            if name == "time_bnds":
+            if name == CLIMATOLOGY_BOUNDS:
                 spec.dimensions = ("time", "bnds")
         elif name in state["fields"]:
             if (

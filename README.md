@@ -34,7 +34,7 @@ whole period; leap days contribute normally. Missing samples do not contribute a
 remain missing. This is an equal-day mean, not an equal-year mean.
 
 The file remains unique, with the same name and global metadata. `time` retains its units/calendar,
-uses `long_name="Diurnal Mean"` and `climatology="time_bnds"` (no `bounds` attribute). The 288 bounds
+uses `long_name="Diurnal Mean"` and `climatology="climatology_bnds"` (no `bounds` attribute). The 288 bounds
 span the first and last contributing hourly intervals. Time values use the 15th of each month in a
 representative year, at hourly midpoints. Scientific `cell_methods` retain the spatial clause followed by
 `time: mean within days time: mean over days time: mean over years`.
@@ -665,3 +665,42 @@ cannot replace `_FillValue` on an existing variable, a different fill encoding
 requires one grouped atomic rewrite. If `_FillValue` is already -999, only a
 remaining legacy `missing_value` encoding needs direct sample/attribute updates.
 Already-conforming files are not rewritten again.
+
+
+### Inter-file climatology continuity and reduced-output grid recommendations
+
+W003 waives `Gap in time axis (between files)` only when the temporal branding
+label is `tclm`, for any model, experiment or frequency and for flat or published
+DRS dataset identifiers. The rule has `action: waive` and no `fix` key, so these
+findings add no correction step or file to the plan. Other time diagnostics and
+ordinary-series gaps keep their existing treatment. Previously reviewed `tclmdc`
+waivers retain their scope.
+
+C089-C094 recognize both the original COORD011 recommendation and the newer
+wording stating that reuse of the parent grid label is permitted. The reviewed
+mapping remains `hm/glb → g010`, `hm/nh → g011`, `hm/sh → g012`, `hs/glb → g013`, `ht/glb → g014`.
+The existing product and geometry guards apply; basin-latitude profiles are not
+four- or sixteen-passage transects. A grid-label correction also synchronizes
+the filename, in place with no scientific rewrite, and refuses collisions.
+
+
+### Existing diurnal bounds and site grid labels
+
+C066 recognizes the COORD009 recommendation for `time:climatology="time_bnds"`
+and renames the existing variable to `climatology_bnds`, updating its references.
+An already reduced diurnal file keeps its 288 times, bounds and scientific arrays
+unchanged. C128 now writes `climatology_bnds` directly for newly reconstructed
+files, so replay or a later reconstruction cannot restore the old name.
+Name collisions and invalid time axes are refused before any write.
+
+C091 also handles `hs/glb → g013` through the same metadata/basename correction
+as the reduced grids. Site geometry requires a declared nonempty `site` dimension
+on the main time series, without full-grid x/y/lat/lon/cell dimensions. Vertical
+axes may occur before or after `site`, so this remains compatible with C126 and
+site centering. There is no model, experiment or temporal-frequency restriction.
+C097 recognizes `g013` as a filename synchronization target too.
+
+If a plan also selects C127 (timestamp seconds), grid and timestamp edits are
+combined into one final filename. Conflicting edits to the same filename field
+and existing output collisions remain errors; failed grid validation cannot
+rename a non-site field to g013.
