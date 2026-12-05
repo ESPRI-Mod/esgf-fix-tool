@@ -128,10 +128,19 @@
 
 - id: C082
   check: \[CF-Conventions\] §7\.3 Cell Methods$
-  message: \w+'s cell_methods name component (depth|height|longitude|grid_longitude) does not match a dimension, area or auxiliary
+  message: \w+'s cell_methods name component (depth|height|latitude|longitude|grid_longitude) does not match a dimension, area or auxiliary
     coordinate$
   action: waive
-  note: These are valid CF standard names for this syntax. Scientific questions about the described operations are independent.
+  note: >-
+    Known CF-checker limitation: CF 7.3 permits valid standard names as cell_methods name components,
+    including latitude/longitude for axes reduced out of the stored field. Multiple axes may precede
+    a shared method, e.g. longitude: time: mean where air. The CMIP7 QC known-issues guidance also
+    accepts the DR-prescribed depth: sum where sea (over entire ocean column) representation without
+    a stored vertical coordinate. Preserve these cell_methods; no NetCDF fix is associated with this
+    waiver. Apply to the listed standard names only, without model, experiment, frequency or dataset-layout
+    restrictions; arbitrary names and other cell_methods diagnostics remain subject to review.
+    References: https://cfconventions.org/Data/cf-conventions/cf-conventions-1.11/cf-conventions.html#cell-methods
+    and https://wcrp-cmip.github.io/cmip7-guidance/latest/CMIP7/QC_known_issues/.
 
 - id: C083
   check: \[CMIP7\] \[ATTR004\] Variable 'rsus' attribute 'cell_methods' registry expected-term check$

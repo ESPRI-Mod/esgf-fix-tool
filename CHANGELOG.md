@@ -8,6 +8,9 @@ A new or changed rule is at least a minor version: it changes what the tool does
 
 ### Fixed
 
+- Extend the existing C082 cell_methods waiver to latitude, alongside the reviewed standard names.
+  Document the CF/CMIP7 rationale; keep action=waive without a fix and preserve genuine unknown-name findings.
+
 - Normalize the diurnal climatology bounds name to climatology_bnds through C066's existing recipe,
   including the new COORD009 naming recommendation. Already reduced 288-point files need only a
   variable/reference rename; their scientific values and time/bounds arrays are preserved exactly.
