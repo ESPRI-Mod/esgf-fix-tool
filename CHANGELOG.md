@@ -4,12 +4,16 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
-## [0.25.0] - 2026-12-04
+## [0.26.0] - 2026-12-07
 
 ### Fixed
 
 - Extend the existing C082 cell_methods waiver to latitude, alongside the reviewed standard names.
   Document the CF/CMIP7 rationale; keep action=waive without a fix and preserve genuine unknown-name findings.
+
+## [0.25.0] - 2026-12-04
+
+### Fixed
 
 - Normalize the diurnal climatology bounds name to climatology_bnds through C066's existing recipe,
   including the new COORD009 naming recommendation. Already reduced 288-point files need only a
