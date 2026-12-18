@@ -22,8 +22,8 @@ UNITS = '[CF-Conventions] §3.1 Units'
 NAMES = '[CF-Conventions] §3.3 Standard Name'
 
 
-def undefined(name, suggestions=''):
-    return f'standard_name {name} is not defined in Standard Name Table v95.{suggestions}'
+def undefined(name, suggestions='', table=95):
+    return f'standard_name {name} is not defined in Standard Name Table v{table}.{suggestions}'
 
 
 CASES = [
@@ -108,6 +108,15 @@ def test_units_and_names_pipeline(tmp_path, rule, check, message, var, old, unit
     corrected = staged.read_bytes()
     assert apply_plan(plan, tmp_path / 'log.jsonl')['changed'] == 0
     assert staged.read_bytes() == corrected
+
+
+@pytest.mark.parametrize('rule,check,message,var,old,units,new', [c for c in CASES if c[1] == NAMES])
+def test_standard_name_rules_match_any_table_version(rule, check, message, var, old, units, new):
+    rules = RuleSet.load(RULES)
+    dataset = 'CMIP7.ATM.ta.tavg-al-hxy-u.mon'
+    for table in [95, 96, 100]:
+        newer = message.replace('Table v95.', f'Table v{table}.')
+        assert rules.match(Finding(3, check, newer, dataset, 'file.nc')).rule.id == rule
 
 
 def test_hybrid_name_is_scoped_to_atmospheric_datasets_and_unknown_messages_do_not_match():

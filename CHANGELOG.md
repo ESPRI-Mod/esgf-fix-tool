@@ -4,6 +4,13 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Fixed
+
+- Match the reviewed standard_name rules (C009-C017, C011a) on any CF Standard Name Table version, not only v95.
+  With checkers on v96 these findings fell through to the S006 fallback (rule, no fix) and blocked the QA.
+
 ## [0.26.0] - 2026-12-07
 
 ### Fixed

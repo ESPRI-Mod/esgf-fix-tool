@@ -19,7 +19,7 @@
 
 - id: C009
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name ReffIce is not defined in Standard Name Table v95\.$'
+  message: 'standard_name ReffIce is not defined in Standard Name Table v\d+\.$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [ReffIce]}
@@ -27,7 +27,7 @@
 
 - id: C010
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name ReffLiq is not defined in Standard Name Table v95\.$'
+  message: 'standard_name ReffLiq is not defined in Standard Name Table v\d+\.$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [ReffLiq]}
@@ -35,7 +35,7 @@
 
 - id: C011
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name bounds is not defined in Standard Name Table v95\.$'
+  message: 'standard_name bounds is not defined in Standard Name Table v\d+\.$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [bounds]}
@@ -43,7 +43,7 @@
 
 - id: C012
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name dbze is not defined in Standard Name Table v95\.$'
+  message: 'standard_name dbze is not defined in Standard Name Table v\d+\.$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [dbze], replacement: equivalent_reflectivity_factor, units: dBZ, var: dbze}
@@ -51,7 +51,7 @@
 
 - id: C013
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name number is not defined in Standard Name Table v95\.$'
+  message: 'standard_name number is not defined in Standard Name Table v\d+\.$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [number of layer interfaces, number of layers]}
@@ -59,14 +59,14 @@
 
 - id: C014b
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name x is not defined in Standard Name Table v95\.$'
+  message: 'standard_name x is not defined in Standard Name Table v\d+\.$'
   dataset: 'CMIP7\.CHM\.(?:ch4|n2o)\.tclm-u-hm-air\.'
   action: other_step
   note: User retired both ch4/n2o_tclm-u-hm-air products. Remove them through the explicit unused-product cleanup policy in apply/deduplicate, independent of QA rules. Do not repair their coefficients or reconstruct their climatology.
 
 - id: C014a
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name x is not defined in Standard Name Table v95\.$'
+  message: 'standard_name x is not defined in Standard Name Table v\d+\.$'
   dataset: 'CMIP7\.CHM\.[^.]+\.[^-]+-al(?:h)?-'
   action: fix
   fix: normalize_hybrid_coordinate
@@ -75,7 +75,7 @@
 
 - id: C014
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name x is not defined in Standard Name Table v95\.$'
+  message: 'standard_name x is not defined in Standard Name Table v\d+\.$'
   dataset: 'CMIP7\.ATM\.'
   action: fix
   fix: fix_invalid_standard_names
@@ -84,7 +84,7 @@
 
 - id: C015
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name Pressure is not defined in Standard Name Table v95\. Possible close match\(es\): \[''air_pressure''\]$'
+  message: 'standard_name Pressure is not defined in Standard Name Table v\d+\. Possible close match\(es\): \[''air_pressure''\]$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [Pressure at interface of vertical levels]}
@@ -92,7 +92,7 @@
 
 - id: C016
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name pressure is not defined in Standard Name Table v95\. Possible close match\(es\): \[''air_pressure'', ''sea_water_pressure'', ''reference_pressure''\]$'
+  message: 'standard_name pressure is not defined in Standard Name Table v\d+\. Possible close match\(es\): \[''air_pressure'', ''sea_water_pressure'', ''reference_pressure''\]$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [pressure], replacement: air_pressure, units: mb, var: [pressure2, plev]}
@@ -100,7 +100,7 @@
 
 - id: C017
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: 'standard_name scatratio is not defined in Standard Name Table v95\. Possible close match\(es\): \[''backscattering_ratio''\]$'
+  message: 'standard_name scatratio is not defined in Standard Name Table v\d+\. Possible close match\(es\): \[''backscattering_ratio''\]$'
   action: fix
   fix: fix_invalid_standard_names
   params: {expected: [scatratio], replacement: backscattering_ratio, units: "1", var: scatratio}
@@ -109,7 +109,7 @@
 
 - id: C011a
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
-  message: '(?:standard_name cell_fraction is not defined in Standard Name Table v95\.(?: Possible close match\(es\): \[''area_fraction'', ''ocean_volume_fraction'', ''cloud_area_fraction''\])?|Attribute long_name or/and standard_name is highly recommended for variable cell_fraction)$'
+  message: '(?:standard_name cell_fraction is not defined in Standard Name Table v\d+\.(?: Possible close match\(es\): \[''area_fraction'', ''ocean_volume_fraction'', ''cloud_area_fraction''\])?|Attribute long_name or/and standard_name is highly recommended for variable cell_fraction)$'
   action: fix
   fix: set_var_attr_if_matches
   params: {var: cell_fraction, attr: standard_name, expected: ['', cell_fraction], value: area_fraction}
