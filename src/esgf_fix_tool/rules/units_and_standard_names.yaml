@@ -90,6 +90,15 @@
   params: {expected: [Pressure at interface of vertical levels]}
   note: same attribute as C006; preserve description, do not turn this descriptive axis into air_pressure
 
+- id: C016b
+  check: '\[CF-Conventions\] §3\.3 Standard Name$'
+  message: 'standard_name pressure is not defined in Standard Name Table v\d+\. Possible close match\(es\): \[''air_pressure'', ''sea_water_pressure'', ''reference_pressure''\]$'
+  dataset: 'CMIP7\.ATM\.[^.]+\.[^.]+-p7c-'
+  action: fix
+  fix: fix_invalid_standard_names
+  params: {expected: [pressure], replacement: air_pressure, units: Pa, var: plev}
+  note: Same correction as C016 for the ISCCP plev7c coordinate already in Pa (IPSL-CM7A clisccp, CM7-FT-hist.03, 2026-12-18; the 7 ISCCP levels 90000..9000 Pa). Before C016, whose mb guard would leave it unchanged. Retain values and units.
+
 - id: C016
   check: '\[CF-Conventions\] §3\.3 Standard Name$'
   message: 'standard_name pressure is not defined in Standard Name Table v\d+\. Possible close match\(es\): \[''air_pressure'', ''sea_water_pressure'', ''reference_pressure''\]$'

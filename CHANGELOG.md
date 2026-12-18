@@ -4,6 +4,13 @@ All notable changes to esgf-fix-tool are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/).
 A new or changed rule is at least a minor version: it changes what the tool does to files.
 
+## [Unreleased]
+
+### Fixed
+
+- Give the ISCCP plev7c coordinate already in Pa (IPSL-CM7A clisccp) air_pressure as standard_name: C016b
+  (CF diagnostic, p7c datasets) and C016c (COORD003). C016 only accepted plev in mb and left it unchanged.
+
 ## [0.27.0] - 2026-12-18
 
 ### Fixed
