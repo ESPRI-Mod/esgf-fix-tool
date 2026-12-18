@@ -249,3 +249,36 @@ def test_legacy_hybrid_plan_without_requires_parameter_is_also_guarded(tmp_path)
         with pytest.raises(ValueError, match='coefficient'):
             fix_invalid_standard_names(ds, ['x'], replacement='atmosphere_hybrid_sigma_pressure_coordinate', var='lev')
         assert ds['lev'].standard_name == 'x'
+
+
+ISCCP = 'CMIP7.ATM.clisccp.tavg-p7c-hxy-air.mon.glb.g243.IPSL-CM7A.historical.r1i1p1f1'
+COORDS = '[CMIP7] [COORD003] Coordinate metadata'
+
+
+def test_isccp_plev_in_pa_gets_air_pressure_from_both_diagnostics(tmp_path):
+    path = tmp_path / 'clisccp.nc'
+    with netCDF4.Dataset(path, 'w') as ds:
+        ds.createDimension('plev', 7)
+        plev = ds.createVariable('plev', 'f8', ('plev',))
+        plev[:] = [90000, 74000, 62000, 50000, 37500, 24500, 9000]
+        plev.standard_name, plev.units, plev.axis, plev.positive = 'pressure', 'Pa', 'Z', 'down'
+        ds.createVariable('clisccp', 'f4', ('plev',))[:] = range(7)
+    findings = [Finding(3, NAMES, undefined('pressure', " Possible close match(es): ['air_pressure', 'sea_water_pressure', 'reference_pressure']", 96), ISCCP, str(path)),
+                Finding(3, COORDS, "'plev' standard_name='pressure'; the required value is 'air_pressure'.", ISCCP, str(path))]
+    rules = RuleSet.load(RULES, ROOT / 'src/esgf_fix_tool/rules/coordinate_metadata.yaml')
+    classified = classify(QAReport(Path('report.json'), {}, findings), rules)
+    assert [i.match.rule.id for i in classified.items] == ['C016b', 'C016c']
+    assert all(i.outcome == Outcome.FIX for i in classified.items)
+    plan = FixPlan.from_classification(classified)
+    assert apply_plan(plan, tmp_path / 'log.jsonl')['changed'] == 1
+    with netCDF4.Dataset(path) as ds:
+        assert ds['plev'].standard_name == 'air_pressure'
+        assert ds['plev'].units == 'Pa'
+        assert list(ds['plev'][:]) == [90000, 74000, 62000, 50000, 37500, 24500, 9000]
+    assert apply_plan(plan, tmp_path / 'log2.jsonl')['changed'] == 0
+
+
+def test_pressure_outside_p7c_stays_on_the_mb_guarded_rule():
+    message = undefined('pressure', " Possible close match(es): ['air_pressure', 'sea_water_pressure', 'reference_pressure']", 96)
+    match = RuleSet.load(RULES).match(Finding(3, NAMES, message, 'CMIP7.ATM.ta.tavg-p19-hxy-air.mon', 'file.nc'))
+    assert match.rule.id == 'C016'

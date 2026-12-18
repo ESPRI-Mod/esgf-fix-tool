@@ -55,6 +55,14 @@
   params: {"expected": ["ReffLiq"], "var": "effectRadLi"}
   note: "Same correction as C010; preserve long_name and units."
 
+- id: C016c
+  check: '\[CMIP7\] \[COORD003\] Coordinate metadata$'
+  message: '''plev'' standard_name=''pressure''; the required value is ''air_pressure''\.$'
+  action: fix
+  fix: fix_invalid_standard_names
+  params: {"expected": ["pressure"], "replacement": "air_pressure", "units": "Pa", "var": "plev"}
+  note: "Same correction as C016b, from the explicit COORD003 requirement; plev already in Pa. No data change."
+
 - id: C039
   check: '\[CMIP7\] \[COORD003\] Coordinate metadata$'
   message: '''scatratio'' standard_name=''scatratio''; the required value is ''backscattering_ratio''\.$'
